@@ -4,7 +4,6 @@ import { useGameScore } from './useGameScore';
 import './TimesTablesSprintGame.css';
 
 interface TimesTablesSprintProps { onClose?: () => void; }
-type TableChoice = number | 'mixed';
 type Operation = 'multiply' | 'add' | 'subtract' | 'divide';
 type ExamDifficulty = 'easy' | 'medium' | 'hard';
 type GameMode = 'sprint' | 'exam';
@@ -32,9 +31,9 @@ const shuffle = <T,>(items: T[]): T[] => {
   return result;
 };
 
-const makeQuestion = (operation: Operation, table: TableChoice): Question => {
+const makeQuestion = (operation: Operation): Question => {
   if (operation === 'multiply') {
-    const a = table === 'mixed' ? randomInt(2, 12) : table;
+    const a = randomInt(2, 12);
     const b = randomInt(2, 11);
     return { a, b, operation, answer: a * b };
   }
@@ -103,10 +102,8 @@ const makeExamQuestions = (difficulty: ExamDifficulty): Question[] => {
 
 export default function TimesTablesSprintGame({ onClose }: TimesTablesSprintProps) {
   const [operation, setOperation] = useState<Operation>('multiply');
-  const [table, setTable] = useState<TableChoice>(2);
-  const [question, setQuestion] = useState<Question>(() => makeQuestion('multiply', 2));
+  const [question, setQuestion] = useState<Question>(() => makeQuestion('multiply'));
   const [answer, setAnswer] = useState('');
-  const [timeLeft, setTimeLeft] = useState(60);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [status, setStatus] = useState<GameStatus>('start');
@@ -116,39 +113,22 @@ export default function TimesTablesSprintGame({ onClose }: TimesTablesSprintProp
   const [examIndex, setExamIndex] = useState(0);
   const [examCorrect, setExamCorrect] = useState(0);
   const [examScore, setExamScore] = useState<number | null>(null);
-  const [feedback, setFeedback] = useState('Elige una tabla y empieza el sprint.');
+  const [feedback, setFeedback] = useState('Elige una operación y empieza el sprint.');
   const answerRef = useRef<HTMLInputElement | null>(null);
   const scoreRef = useRef(0);
   const { bestScore, saving, saveScore } = useGameScore('times-tables-sprint', 'pideya-game-times-tables-best-v1');
 
   const finish = useCallback(() => {
     setStatus('finished');
-    setFeedback('¡Tiempo! Revisa tu puntuación y vuelve a intentarlo.');
+    setFeedback('Partida finalizada. Revisa tu puntuación y vuelve a intentarlo.');
     void saveScore(scoreRef.current, 1);
   }, [saveScore]);
 
-  useEffect(() => {
-    if (status !== 'playing') return undefined;
-    const timer = window.setInterval(() => {
-      setTimeLeft((value) => {
-        if (value <= 1) {
-          window.clearInterval(timer);
-          finish();
-          return 0;
-        }
-        return value - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [finish, status]);
-
-  const startGame = (nextTable: TableChoice = table, nextOperation: Operation = operation) => {
+  const startGame = (nextOperation: Operation = operation) => {
     setMode('sprint');
-    setTable(nextTable);
     setOperation(nextOperation);
-    setQuestion(makeQuestion(nextOperation, nextTable));
+    setQuestion(makeQuestion(nextOperation));
     setAnswer('');
-    setTimeLeft(60);
     setScore(0);
     scoreRef.current = 0;
     setStreak(0);
@@ -206,7 +186,7 @@ export default function TimesTablesSprintGame({ onClose }: TimesTablesSprintProp
     scoreRef.current = nextScore;
     setStreak(nextStreak);
     setFeedback(correct ? '¡Correcto!' : `Era ${question.answer}`);
-    setQuestion(makeQuestion(operation, table));
+    setQuestion(makeQuestion(operation));
     setAnswer('');
     answerRef.current?.focus();
   };
@@ -214,7 +194,7 @@ export default function TimesTablesSprintGame({ onClose }: TimesTablesSprintProp
   const returnToSprint = () => {
     setMode('sprint');
     setStatus('start');
-    setFeedback('Elige una tabla y empieza el sprint.');
+    setFeedback('Elige una operación y empieza el sprint.');
   };
 
   useEffect(() => {
@@ -236,14 +216,12 @@ export default function TimesTablesSprintGame({ onClose }: TimesTablesSprintProp
             <span className="pideya-times-tables__eyebrow">PideYa Play</span>
             <h2>Times Tables Sprint</h2>
           </div>
-          <div className={`pideya-times-tables__timer${isExam ? ' is-exam' : ''}`}>
-            {isExam ? <><strong>{status === 'exam-playing' ? `${examIndex + 1}/${EXAM_TOTAL}` : EXAM_TOTAL}</strong><small>preguntas</small></> : `${timeLeft}s`}
-          </div>
+          {isExam && <div className="pideya-times-tables__timer is-exam"><strong>{status === 'exam-playing' ? `${examIndex + 1}/${EXAM_TOTAL}` : EXAM_TOTAL}</strong><small>preguntas</small></div>}
         </div>
 
         {status === 'start' && (
           <>
-            <p>Elige una operación y responde durante 60 segundos.</p>
+            <p>Elige una operación y responde a tu ritmo.</p>
             <div className="pideya-times-tables__operations" role="group" aria-label="Tipo de operación">
               {(['multiply', 'add', 'subtract', 'divide'] as Operation[]).map((value) => (
                 <button key={value} type="button" className={operation === value ? 'is-selected' : ''} onClick={() => setOperation(value)}>
@@ -251,14 +229,11 @@ export default function TimesTablesSprintGame({ onClose }: TimesTablesSprintProp
                 </button>
               ))}
             </div>
-            {operation === 'multiply' ? (
-              <div className="pideya-times-tables__tables" aria-label="Tabla de multiplicar">
-                {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((value) => (
-                  <button key={value} type="button" className={table === value ? 'is-selected' : ''} onClick={() => setTable(value)}>×{value}</button>
-                ))}
-                <button type="button" className={table === 'mixed' ? 'is-selected' : ''} onClick={() => setTable('mixed')}>Mixta</button>
-              </div>
-            ) : <p className="pideya-times-tables__hint">Ejercicios enteros de {OPERATION_LABELS[operation].toLowerCase()}.</p>}
+            <p className="pideya-times-tables__hint">
+              {operation === 'multiply'
+                ? 'Multiplicaciones mezcladas de las tablas del 2 al 12.'
+                : `Ejercicios enteros de ${OPERATION_LABELS[operation].toLowerCase()}.`}
+            </p>
             <div className="pideya-times-tables__start-actions">
               <button type="button" className="pideya-times-tables__primary" onClick={() => startGame()}><Play /> Empezar</button>
               <button type="button" className="pideya-times-tables__secondary" onClick={openExam}><ClipboardCheck /> Exámen</button>
@@ -303,6 +278,7 @@ export default function TimesTablesSprintGame({ onClose }: TimesTablesSprintProp
               <div className="pideya-times-tables__stats"><span>Puntos <b>{score}</b></span><span>Racha <b>{streak}</b></span></div>
             )}
             <p className="pideya-times-tables__feedback">{feedback}</p>
+            {status === 'playing' && <button type="button" className="pideya-times-tables__secondary pideya-times-tables__finish-button" onClick={finish}>Finalizar sprint</button>}
           </>
         )}
 
@@ -327,7 +303,7 @@ export default function TimesTablesSprintGame({ onClose }: TimesTablesSprintProp
 
         <div className="pideya-times-tables__bottom">
           <span>Récord: {bestScore}</span>
-          <span>{isExam ? `Exámen: ${EXAM_DIFFICULTIES[examDifficulty].label}` : operation === 'multiply' ? `Tabla: ${table === 'mixed' ? 'mixta' : `×${table}`}` : `Operación: ${OPERATION_LABELS[operation]}`}</span>
+          <span>{isExam ? `Exámen: ${EXAM_DIFFICULTIES[examDifficulty].label}` : `Operación: ${OPERATION_LABELS[operation]}`}</span>
         </div>
       </div>
     </section>
