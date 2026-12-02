@@ -50,6 +50,15 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const app = express();
 
+// Hostinger coloca un proxy inverso delante de Node y añade X-Forwarded-For.
+// Se confía únicamente en el salto inmediato; no usar `true`, porque dejaría
+// que una petición directa pudiera falsear la IP usada por el rate limit.
+const configuredTrustProxyHops = Number.parseInt(process.env.TRUST_PROXY_HOPS || "1", 10);
+const trustProxyHops = Number.isInteger(configuredTrustProxyHops) && configuredTrustProxyHops >= 0
+  ? configuredTrustProxyHops
+  : 1;
+app.set("trust proxy", trustProxyHops);
+
 // Compresión gzip/brotli para JSON, HTML, JS y CSS. Los catálogos y los
 // pedidos son respuestas grandes y sin comprimir viajaban enteras en cada
 // consulta. El umbral evita comprimir respuestas diminutas.
