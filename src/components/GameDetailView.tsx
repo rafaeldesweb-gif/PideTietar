@@ -12,7 +12,7 @@ import { useApp, apiFetch } from '../context/AppContext';
 import type { GameLeaderboardEntry, User } from '../types';
 import type { GameEntry } from '../games/registry';
 import { findGameById } from '../games/registry';
-import { ArrowLeft, Gamepad2, Play } from 'lucide-react';
+import { ArrowLeft, Gamepad2, Play, Trophy } from 'lucide-react';
 
 const AVATAR_FALLBACK = '/Logo.png';
 
@@ -210,15 +210,21 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
                           }}
                         />
                         <div className="flex-1 min-w-0">
-                          <p className="text-[9px] font-semibold text-stone-100 truncate">
-                            {leader.name || 'Jugador anónimo'}
+                          <p className="flex items-center gap-1 text-[9px] font-semibold text-stone-100 truncate">
+                            <span className="truncate">{leader.name || 'Jugador anónimo'}</span>
+                            {leader.champion && (
+                              <Trophy
+                                className="shrink-0 h-3 w-3 text-[#ffd400] drop-shadow-[0_0_5px_rgba(255,212,0,0.8)]"
+                                aria-label="Campeón: completó todos los niveles"
+                              />
+                            )}
                           </p>
                           <p className="text-[8px] text-stone-400">
                             {formatEs(leader.playedAt)}
                           </p>
                         </div>
                         <span className="text-right font-mono font-bold text-stone-200 text-[9px]">
-                          {leader.score} pts
+                          {leader.lastScore ?? leader.score} pts
                         </span>
                       </div>
                     );

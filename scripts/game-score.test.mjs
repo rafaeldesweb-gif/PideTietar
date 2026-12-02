@@ -34,7 +34,7 @@ test('Reparto Express guarda puntuaciones, valida niveles y publica clasificaci�
   });
   assert.equal(excessive.data.errors.score, 'La puntuación supera el límite permitido.');
 
-  // El tope de puntuación es el mismo para cualquier juego.
+  // Los juegos sin reglas propias conservan el tope general.
   const otherGame = await api('/game/score', {
     method: 'POST', token, status: 400,
     body: { game: 'otro-juego', score: 100001, level_reached: 1 },
@@ -68,13 +68,46 @@ test('Reparto Express guarda puntuaciones, valida niveles y publica clasificaci�
   assert.equal(board.data.leaders[0].userId, admin.user.id);
   assert.equal(board.data.leaders[0].score, 75000);
   assert.equal(board.data.leaders[0].levelReached, 5);
+  assert.equal(board.data.leaders[0].lastScore, 1200);
+  assert.equal(board.data.leaders[0].lastLevelReached, 2);
+  assert.equal(board.data.leaders[0].champion, true);
   assert.equal(board.data.me.position, 1);
   assert.equal(board.data.me.score, 75000);
+  assert.equal(board.data.me.lastScore, 1200);
 
   // El ranking de un juego sin partidas queda vacío.
   const empty = await api('/game/leaderboard?game=sin-partidas', { token, status: 200 });
   assert.deepEqual(empty.data.leaders, []);
   assert.equal(empty.data.me, null);
+});
+
+test('Pinball conserva millones de puntos en récord, última partida y clasificación', async (t) => {
+  const { api, admin } = await startTestApp(t);
+  const token = admin.token;
+  await api('/game/score', { method: 'POST', token, status: 201,
+    body: { game: 'pinball', score: 5_000_000, level_reached: 4 } });
+  const saved = await api('/game/score?game=pinball', { token, status: 200 });
+  assert.equal(saved.data.bestScore, 5_000_000);
+  assert.equal(saved.data.lastScore, 5_000_000);
+  assert.equal(saved.data.bestLevel, 4);
+  const board = await api('/game/leaderboard?game=pinball', { token, status: 200 });
+  assert.equal(board.data.me.score, 5_000_000);
+  assert.equal(board.data.leaders[0].score, 5_000_000);
+  assert.equal(board.data.leaders[0].lastScore, 5_000_000);
+  assert.equal(board.data.leaders[0].champion, true);
+  const excessive = await api('/game/score', { method: 'POST', token, status: 201,
+    body: { game: 'pinball', score: 5_010_000, level_reached: 4 } });
+  assert.equal(excessive.data.score, 5_010_000);
+  const afterReplay = await api('/game/leaderboard/public?game=pinball', { status: 200 });
+  assert.equal(afterReplay.data.leaders[0].score, 5_010_000);
+  assert.equal(afterReplay.data.leaders[0].lastScore, 5_010_000);
+  assert.equal(afterReplay.data.leaders[0].champion, true);
+  const level = await api('/game/score', { method: 'POST', token, status: 400,
+    body: { game: 'pinball', score: 1000, level_reached: 5 } });
+  assert.equal(level.data.errors.level_reached, 'El nivel no puede superar 4.');
+  const inherited = await api('/game/score', { method: 'POST', token, status: 400,
+    body: { game: 'constructor', score: 1_000_000, level_reached: 1 } });
+  assert.ok(inherited.data.errors.score);
 });
 
 test('el progreso de PideYa Play se guarda por usuario y por juego', async (t) => {

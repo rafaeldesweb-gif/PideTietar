@@ -363,7 +363,9 @@ const createDiver = (state: InvadersState): Diver => {
 /** Suelta el bono cometa del pase indicado: 1 derecha→izquierda, 2 izquierda→derecha, 3 derecha→izquierda. */
 const createComet = (pass: number, ahora: number): Comet => {
   const direction: 1 | -1 = pass % 2 === 0 ? -1 : 1;
-  const duration = DURACIONES_COMETAS[Math.min(pass, DURACIONES_COMETAS.length) - 1];
+  // `pass` empieza en 0; el índice no debe caer en -1 porque produciría
+  // una duración undefined, velocidad NaN y un fallo al pintar el cometa.
+  const duration = DURACIONES_COMETAS[Math.min(pass, DURACIONES_COMETAS.length - 1)];
   return {
     x: direction === -1 ? WIDTH + 60 : -60,
     y: 400 + Math.random() * 160,

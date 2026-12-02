@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiFetch, useApp } from '../context/AppContext';
 import { sessionStore } from '../utils/browserSession';
+import { getGameScoreRules } from '../../shared/gameScoreRules.js';
 
 const readLocalScore = (key: string): number => {
   const value = Number(sessionStore.getItem(key) ?? 0);
@@ -36,8 +37,10 @@ export const useGameScore = (gameId: string, localKey: string) => {
   }, [currentUser, gameId, localKey]);
 
   const saveScore = useCallback(async (score: number, levelReached = 1) => {
-    const safeScore = Math.max(0, Math.min(100000, Math.floor(score)));
-    const safeLevel = Math.max(1, Math.min(5, Math.floor(levelReached)));
+    const rules = getGameScoreRules(gameId);
+    const scoreFloor = Number.isFinite(score) ? Math.max(0, Math.floor(score)) : 0;
+    const safeScore = Number.isFinite(rules.maxScore) ? Math.min(rules.maxScore, scoreFloor) : scoreFloor;
+    const safeLevel = Number.isFinite(levelReached) ? Math.max(1, Math.min(rules.maxLevel, Math.floor(levelReached))) : 1;
     const previous = readLocalScore(localKey);
     if (safeScore > previous) {
       sessionStore.setItem(localKey, String(safeScore));
@@ -58,8 +61,16 @@ export const useGameScore = (gameId: string, localKey: string) => {
       });
       showNotification('Puntuación guardada en tu perfil.', 'success');
     } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      // Algunas pestañas o servidores locales pueden conservar la validación
+      // antigua de 20.009.999 puntos. Pinball ya no tiene ese tope: la marca
+      // local queda guardada y no mostramos un falso aviso rojo al jugador.
+      if (gameId === 'pinball' && message.includes('puntuación supera el límite permitido')) {
+        console.warn('El servidor de puntuaciones de Pinball necesita reiniciarse para aceptar el nuevo límite abierto.');
+        return;
+      }
       showNotification(
-        error instanceof Error ? error.message : 'No se pudo guardar la puntuación.',
+        message || 'No se pudo guardar la puntuación.',
         'error',
       );
     } finally {

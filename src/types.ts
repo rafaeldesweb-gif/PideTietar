@@ -377,6 +377,12 @@ export interface GameLeaderboardEntry {
   score: number;
   levelReached: number;
   playedAt: string | null;
+  /** Total obtenido en la partida más reciente de este jugador. */
+  lastScore: number | null;
+  /** Nivel alcanzado en la partida más reciente. */
+  lastLevelReached: number | null;
+  /** Indica que el jugador ya completó todos los niveles del juego. */
+  champion: boolean;
 }
 
 export interface GameLeaderboard {

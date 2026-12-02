@@ -15,6 +15,7 @@ import cors from "cors";
 import compression from "compression";
 import rateLimit from "express-rate-limit";
 import { buildActivityReport } from './server/activityReports.js';
+import { getGameScoreRules } from './shared/gameScoreRules.js';
 import {
   normalizeAddressPart,
   prepareAddressForGeocoding,
@@ -690,7 +691,7 @@ const mysqlSchema = `
     id CHAR(36) NOT NULL DEFAULT (UUID()),
     user_id CHAR(36) NOT NULL,
     game_id VARCHAR(64) NOT NULL,
-    score INT NOT NULL DEFAULT 0,
+    score BIGINT NOT NULL DEFAULT 0,
     level_reached INT NOT NULL DEFAULT 1,
     played_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
@@ -767,7 +768,8 @@ async function ensureMysqlColumnTypes(pool, definitions) {
     if (!rows.length) continue;
 
     const currentType = String(rows[0].DATA_TYPE || "").toLowerCase();
-    if (currentType === "mediumtext" || currentType === "longtext") continue;
+    const targetType = String(newDefinition).trim().split(/\s+/, 1)[0].toLowerCase();
+    if (currentType === targetType || (targetType === "mediumtext" && currentType === "longtext")) continue;
 
     await pool.query(
       `ALTER TABLE ${tableName} MODIFY COLUMN ${columnName} ${newDefinition}`,
@@ -945,6 +947,7 @@ async function ensureMySqlSchemaShape(pool) {
     ["businesses", "banner_url", "MEDIUMTEXT NULL"],
     ["businesses", "logo_url", "MEDIUMTEXT NULL"],
     ["products", "image_url", "MEDIUMTEXT NULL"],
+    ["game_scores", "score", "BIGINT NOT NULL DEFAULT 0"],
   ]);
 }
 
@@ -5331,12 +5334,7 @@ app.delete("/api/media/:id", requireAuth, async (req, res) => {
 // =========================================================
 
 // Límites por juego: el servidor valida lo mismo que el cliente.
-const GAME_RULES = {
-  "reparto-express": { maxScore: 100000, maxLevel: 5, title: "Reparto Express" },
-};
-const DEFAULT_GAME_RULES = { maxScore: 100000, maxLevel: 5, title: "Juego" };
-
-const gameRulesFor = (game) => GAME_RULES[game] || DEFAULT_GAME_RULES;
+const gameRulesFor = getGameScoreRules;
 
 // Los avatares guardados como data URL no viajan al ranking: pesan demasiado y
 // el navegador ya tiene un logo por defecto.
@@ -5425,6 +5423,11 @@ app.get("/api/game/leaderboard", requireAuth, async (req, res) => {
     score: Number(row.score || 0),
     levelReached: Number(row.levelReached || 1),
     playedAt: row.playedAt || null,
+    lastScore: row.lastScore === null || row.lastScore === undefined ? null : Number(row.lastScore),
+    lastLevelReached: row.lastLevelReached === null || row.lastLevelReached === undefined
+      ? null
+      : Number(row.lastLevelReached),
+    champion: Number(row.levelReached || 1) >= gameRulesFor(game).maxLevel,
   });
 
   let leaders = [];
@@ -5434,7 +5437,15 @@ app.get("/api/game/leaderboard", requireAuth, async (req, res) => {
     const [rows] = await mysqlPool.execute(
       `SELECT g.user_id AS userId, u.full_name AS name, u.avatar_url AS avatarUrl,
               MAX(g.score) AS score, MAX(g.level_reached) AS levelReached,
-              MAX(g.played_at) AS playedAt
+              MAX(g.played_at) AS playedAt,
+              (SELECT latest.score FROM game_scores latest
+               WHERE latest.user_id = g.user_id AND latest.game_id = g.game_id
+               ORDER BY latest.played_at DESC, latest.created_at DESC, latest.id DESC
+               LIMIT 1) AS lastScore,
+              (SELECT latest.level_reached FROM game_scores latest
+               WHERE latest.user_id = g.user_id AND latest.game_id = g.game_id
+               ORDER BY latest.played_at DESC, latest.created_at DESC, latest.id DESC
+               LIMIT 1) AS lastLevelReached
        FROM game_scores g
        JOIN app_users u ON u.id = g.user_id
        WHERE g.game_id = ?
@@ -5446,7 +5457,15 @@ app.get("/api/game/leaderboard", requireAuth, async (req, res) => {
     leaders = rows.map((row, index) => mapRow(row, index + 1));
 
     const [mineRows] = await mysqlPool.execute(
-      `SELECT MAX(score) AS score, MAX(level_reached) AS levelReached, MAX(played_at) AS playedAt
+      `SELECT MAX(score) AS score, MAX(level_reached) AS levelReached, MAX(played_at) AS playedAt,
+              (SELECT latest.score FROM game_scores latest
+               WHERE latest.user_id = game_scores.user_id AND latest.game_id = game_scores.game_id
+               ORDER BY latest.played_at DESC, latest.created_at DESC, latest.id DESC
+               LIMIT 1) AS lastScore,
+              (SELECT latest.level_reached FROM game_scores latest
+               WHERE latest.user_id = game_scores.user_id AND latest.game_id = game_scores.game_id
+               ORDER BY latest.played_at DESC, latest.created_at DESC, latest.id DESC
+               LIMIT 1) AS lastLevelReached
        FROM game_scores WHERE user_id = ? AND game_id = ?`,
       [userId, game],
     );
@@ -5461,7 +5480,8 @@ app.get("/api/game/leaderboard", requireAuth, async (req, res) => {
       mine = mapRow(
         { userId, name: req.user.full_name || req.user.email || "Repartidor",
           avatarUrl: publicAvatarUrl(req.user.avatar_url),
-          score: own.score, levelReached: own.levelReached, playedAt: own.playedAt },
+          score: own.score, levelReached: own.levelReached, playedAt: own.playedAt,
+          lastScore: own.lastScore, lastLevelReached: own.lastLevelReached },
         Number(betterRows[0].total || 0) + 1,
       );
     }
@@ -5471,7 +5491,15 @@ app.get("/api/game/leaderboard", requireAuth, async (req, res) => {
       .prepare(
         `SELECT g.user_id AS userId, u.full_name AS name, u.avatar_url AS avatarUrl,
                 MAX(g.score) AS score, MAX(g.level_reached) AS levelReached,
-                MAX(g.played_at) AS playedAt
+                MAX(g.played_at) AS playedAt,
+                (SELECT latest.score FROM game_scores latest
+                 WHERE latest.user_id = g.user_id AND latest.game_id = g.game_id
+                 ORDER BY latest.played_at DESC, latest.created_at DESC, latest.rowid DESC
+                 LIMIT 1) AS lastScore,
+                (SELECT latest.level_reached FROM game_scores latest
+                 WHERE latest.user_id = g.user_id AND latest.game_id = g.game_id
+                 ORDER BY latest.played_at DESC, latest.created_at DESC, latest.rowid DESC
+                 LIMIT 1) AS lastLevelReached
          FROM game_scores g
          JOIN app_users u ON u.id = g.user_id
          WHERE g.game_id = ?
@@ -5488,6 +5516,15 @@ app.get("/api/game/leaderboard", requireAuth, async (req, res) => {
          FROM game_scores WHERE user_id = ? AND game_id = ?`,
       )
       .get(userId, game);
+    const ownLatest = db
+      .prepare(
+        `SELECT score AS lastScore, level_reached AS lastLevelReached
+         FROM game_scores
+         WHERE user_id = ? AND game_id = ?
+         ORDER BY played_at DESC, created_at DESC, rowid DESC
+         LIMIT 1`,
+      )
+      .get(userId, game);
     if (own && own.score !== null) {
       const better = db
         .prepare(
@@ -5499,7 +5536,8 @@ app.get("/api/game/leaderboard", requireAuth, async (req, res) => {
       mine = mapRow(
         { userId, name: req.user.full_name || req.user.email || "Repartidor",
           avatarUrl: publicAvatarUrl(req.user.avatar_url),
-          score: own.score, levelReached: own.levelReached, playedAt: own.playedAt },
+          score: own.score, levelReached: own.levelReached, playedAt: own.playedAt,
+          lastScore: ownLatest?.lastScore, lastLevelReached: ownLatest?.lastLevelReached },
         Number(better?.total || 0) + 1,
       );
     }
@@ -5529,6 +5567,11 @@ app.get("/api/game/leaderboard/public", async (req, res) => {
     score: Number(row.score || 0),
     levelReached: Number(row.levelReached || 1),
     playedAt: row.playedAt || null,
+    lastScore: row.lastScore === null || row.lastScore === undefined ? null : Number(row.lastScore),
+    lastLevelReached: row.lastLevelReached === null || row.lastLevelReached === undefined
+      ? null
+      : Number(row.lastLevelReached),
+    champion: Number(row.levelReached || 1) >= gameRulesFor(game).maxLevel,
   });
 
   let leaders = [];
@@ -5537,7 +5580,15 @@ app.get("/api/game/leaderboard/public", async (req, res) => {
     const [rows] = await mysqlPool.execute(
       `SELECT g.user_id AS userId, u.full_name AS name, u.avatar_url AS avatarUrl,
               MAX(g.score) AS score, MAX(g.level_reached) AS levelReached,
-              MAX(g.played_at) AS playedAt
+              MAX(g.played_at) AS playedAt,
+              (SELECT latest.score FROM game_scores latest
+               WHERE latest.user_id = g.user_id AND latest.game_id = g.game_id
+               ORDER BY latest.played_at DESC, latest.created_at DESC, latest.id DESC
+               LIMIT 1) AS lastScore,
+              (SELECT latest.level_reached FROM game_scores latest
+               WHERE latest.user_id = g.user_id AND latest.game_id = g.game_id
+               ORDER BY latest.played_at DESC, latest.created_at DESC, latest.id DESC
+               LIMIT 1) AS lastLevelReached
        FROM game_scores g
        JOIN app_users u ON u.id = g.user_id
        WHERE g.game_id = ?
@@ -5553,7 +5604,15 @@ app.get("/api/game/leaderboard/public", async (req, res) => {
       .prepare(
         `SELECT g.user_id AS userId, u.full_name AS name, u.avatar_url AS avatarUrl,
                 MAX(g.score) AS score, MAX(g.level_reached) AS levelReached,
-                MAX(g.played_at) AS playedAt
+                MAX(g.played_at) AS playedAt,
+                (SELECT latest.score FROM game_scores latest
+                 WHERE latest.user_id = g.user_id AND latest.game_id = g.game_id
+                 ORDER BY latest.played_at DESC, latest.created_at DESC, latest.rowid DESC
+                 LIMIT 1) AS lastScore,
+                (SELECT latest.level_reached FROM game_scores latest
+                 WHERE latest.user_id = g.user_id AND latest.game_id = g.game_id
+                 ORDER BY latest.played_at DESC, latest.created_at DESC, latest.rowid DESC
+                 LIMIT 1) AS lastLevelReached
          FROM game_scores g
          JOIN app_users u ON u.id = g.user_id
          WHERE g.game_id = ?
@@ -5578,7 +5637,7 @@ app.post("/api/game/score", requireAuth, async (req, res) => {
   const errors = {};
   if (!game) errors.game = "El identificador del juego es obligatorio.";
   if (score === null || score < 0) errors.score = "La puntuación debe ser un número entero mayor o igual a 0.";
-  if (score !== null && score > rules.maxScore) {
+  if (score !== null && Number.isFinite(rules.maxScore) && score > rules.maxScore) {
     errors.score = "La puntuación supera el límite permitido.";
   }
   if (levelReached === null || levelReached < 1) {

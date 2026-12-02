@@ -133,9 +133,9 @@ export const GamePlayer: React.FC<GamePlayerProps> = ({ gameId, onClose }) => {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#061033] text-white flex flex-col">
+    <div className="fixed inset-0 z-[100] bg-[#061033] text-white flex flex-col" style={gameId === 'pinball' ? { height: '100dvh', overflow: 'hidden' } : undefined}>
       {/* Cabecera de vuelta */ }
-      <header className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#061033]/80 backdrop-blur-md z-20">
+      {!(gameId === 'pinball' && Component && !loading) && <header className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#061033]/80 backdrop-blur-md z-20">
         <button
           type="button"
           onClick={onClose}
@@ -146,10 +146,10 @@ export const GamePlayer: React.FC<GamePlayerProps> = ({ gameId, onClose }) => {
         </button>
         <h1 className="text-lg font-bold">{game.title}</h1>
         <div className="w-10" />
-      </header>
+      </header>}
 
       {/* Juego a pantalla completa, protegido por Error Boundary */ }
-      <div className="flex-1 overflow-hidden bg-[#061033]">
+      <div className="flex-1 min-h-0 overflow-hidden bg-[#061033]">
         {loading ? (
           <div className="flex-1 flex items-center justify-center bg-[#061033] text-white">
             Cargando {game.title}…
