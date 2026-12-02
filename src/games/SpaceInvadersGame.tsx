@@ -86,7 +86,7 @@ const COMET_POR_NIVEL = 3;
 const DURACIONES_COMETAS = [3, 2.5, 2];
 const MARGEN_COMET = 70;
 
-type SpaceInvadersSoundName = 'shoot' | 'hit' | 'kamikaze' | 'kamikazeHit' | 'comet' | 'playerHit' | 'victory';
+type SpaceInvadersSoundName = 'shoot' | 'hit' | 'kamikaze' | 'kamikazeHit' | 'comet' | 'cometPass' | 'playerHit' | 'victory';
 interface SpaceInvadersNote {
   frequency: number;
   delay?: number;
@@ -172,6 +172,10 @@ function playSpaceInvadersSound(name: SpaceInvadersSoundName) {
   }
   if (name === 'comet') {
     playSpaceInvadersNote({ frequency: 880, duration: 0.36, type: 'square', volume: 0.1, endFrequency: 220 });
+    return;
+  }
+  if (name === 'cometPass') {
+    playSpaceInvadersNote({ frequency: 520, duration: 0.5, type: 'sawtooth', volume: 0.06, endFrequency: 180 });
     return;
   }
   // Fanfarria espacial para el objetivo superado o la partida final.
@@ -1106,6 +1110,7 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
         if (!state.comet && state.cometPass < COMET_POR_NIVEL && !state.levelTransitionUntil) {
           state.comet = createComet(state.cometPass, now);
           state.cometPass += 1;
+          playSpaceInvadersSound('cometPass');
         }
 
         if (state.enemyCooldown <= 0 && alive.length) {
