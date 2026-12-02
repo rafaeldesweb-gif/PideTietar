@@ -67,6 +67,137 @@ const MARCHA_ACELERON = 48;
 const DESCENSO_BASE = 5;
 const BONO_KAMIKAZE = 150;
 
+type SpaceInvadersSoundName = 'shoot' | 'hit' | 'kamikaze' | 'victory';
+interface SpaceInvadersNote {
+  frequency: number;
+  delay?: number;
+  duration?: number;
+  type?: OscillatorType;
+  volume?: number;
+  endFrequency?: number | null;
+}
+
+let spaceInvadersAudioContext: AudioContext | null = null;
+let spaceInvadersMusicGain: GainNode | null = null;
+let spaceInvadersMusicTimer: number | null = null;
+
+function ensureSpaceInvadersAudioContext(): AudioContext | null {
+  if (!spaceInvadersAudioContext) {
+    const AudioContextCtor =
+      window.AudioContext ||
+      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextCtor) return null;
+    try {
+      spaceInvadersAudioContext = new AudioContextCtor();
+    } catch {
+      return null;
+    }
+  }
+  const audio = spaceInvadersAudioContext;
+  if (audio.state === 'suspended') void audio.resume();
+  return audio;
+}
+
+function playSpaceInvadersNote({
+  frequency,
+  delay = 0,
+  duration = 0.12,
+  type = 'sine',
+  volume = 0.06,
+  endFrequency = null,
+}: SpaceInvadersNote) {
+  const audio = ensureSpaceInvadersAudioContext();
+  if (!audio) return;
+  try {
+    const startAt = audio.currentTime + delay;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, startAt);
+    if (endFrequency !== null) {
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(20, endFrequency), startAt + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+    oscillator.start(startAt);
+    oscillator.stop(startAt + duration + 0.02);
+  } catch {
+    // Web Audio no está disponible: la partida sigue funcionando sin sonido.
+  }
+}
+
+function playSpaceInvadersSound(name: SpaceInvadersSoundName) {
+  if (name === 'shoot') {
+    playSpaceInvadersNote({ frequency: 430, duration: 0.14, type: 'square', volume: 0.08, endFrequency: 150 });
+    return;
+  }
+  if (name === 'hit') {
+    playSpaceInvadersNote({ frequency: 230, duration: 0.28, type: 'sawtooth', volume: 0.1, endFrequency: 38 });
+    playSpaceInvadersNote({ frequency: 110, duration: 0.3, type: 'triangle', volume: 0.08, endFrequency: 30 });
+    return;
+  }
+  if (name === 'kamikaze') {
+    playSpaceInvadersNote({ frequency: 720, duration: 0.32, type: 'sawtooth', volume: 0.09, endFrequency: 120 });
+    return;
+  }
+  // Fanfarria espacial para el objetivo superado o la partida final.
+  const victoryNotes: SpaceInvadersNote[] = [
+    { frequency: 523.25, delay: 0, duration: 0.16, type: 'triangle', volume: 0.12 },
+    { frequency: 659.25, delay: 0.11, duration: 0.18, type: 'triangle', volume: 0.12 },
+    { frequency: 783.99, delay: 0.22, duration: 0.24, type: 'triangle', volume: 0.12 },
+    { frequency: 1046.5, delay: 0.38, duration: 0.45, type: 'sine', volume: 0.09 },
+  ];
+  victoryNotes.forEach((note) => playSpaceInvadersNote(note));
+}
+
+function startSpaceInvadersMusic() {
+  stopSpaceInvadersMusic();
+  const audio = ensureSpaceInvadersAudioContext();
+  if (!audio) return;
+  const gain = audio.createGain();
+  gain.gain.setValueAtTime(0.0001, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.055, audio.currentTime + 1.5);
+  gain.connect(audio.destination);
+  spaceInvadersMusicGain = gain;
+
+  // Bajo espacial repetitivo con un pequeño movimiento de octava.
+  const bassline = [110, 110, 164.81, 220, 164.81];
+  let step = 0;
+  const playStep = () => {
+    if (!spaceInvadersMusicGain) return;
+    const now = audio.currentTime;
+    const oscillator = audio.createOscillator();
+    const noteGain = audio.createGain();
+    const frequency = bassline[step % bassline.length];
+    oscillator.type = step % 2 === 0 ? 'sine' : 'triangle';
+    oscillator.frequency.setValueAtTime(frequency, now);
+    noteGain.gain.setValueAtTime(0.0001, now);
+    noteGain.gain.exponentialRampToValueAtTime(0.1, now + 0.02);
+    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+    oscillator.connect(noteGain);
+    noteGain.connect(spaceInvadersMusicGain);
+    oscillator.start(now);
+    oscillator.stop(now + 0.22);
+    step += 1;
+  };
+  playStep();
+  spaceInvadersMusicTimer = window.setInterval(playStep, 220);
+}
+
+function stopSpaceInvadersMusic() {
+  if (spaceInvadersMusicTimer !== null) {
+    window.clearInterval(spaceInvadersMusicTimer);
+    spaceInvadersMusicTimer = null;
+  }
+  if (spaceInvadersMusicGain) {
+    spaceInvadersMusicGain.disconnect();
+    spaceInvadersMusicGain = null;
+  }
+}
+
 /* Paleta del icono: naranja, verde, rosa y cian, con núcleo neón más claro. */
 const ROW_COLORS = [
   { main: '#ff8a1f', light: '#ffd9a0', glow: 'rgba(255, 138, 31, .95)' },
@@ -765,6 +896,7 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
     controlsRef.current.clear();
     screenRef.current = next;
     setScreen(next);
+    stopSpaceInvadersMusic();
     void saveScore(state.score, state.level);
   }, [saveScore]);
 
@@ -776,6 +908,7 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
     controlsRef.current.clear();
     screenRef.current = 'playing';
     setScreen('playing');
+    startSpaceInvadersMusic();
   }, []);
 
   useEffect(() => {
@@ -798,6 +931,7 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
       if (!state || screenRef.current !== 'playing' || state.fireCooldown > 0) return;
       state.shots.push({ x: state.playerX, y: SHIP_Y - 32, speed: -430, enemy: false });
       state.fireCooldown = 0.3;
+      playSpaceInvadersSound('shoot');
     };
 
     let frame = 0;
@@ -849,6 +983,7 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
             state.divers.push(createDiver(state));
             state.diversLeft -= 1;
             state.diverCooldown = 6 + Math.random() * 3;
+            playSpaceInvadersSound('kamikaze');
           }
         }
         state.divers.forEach((diver) => {
@@ -878,6 +1013,7 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
           );
           if (objetivo) {
             objetivo.alive = false;
+            playSpaceInvadersSound('hit');
             state.shots.splice(shotIndex, 1);
             state.score += 10;
             continue;
@@ -924,8 +1060,10 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
         // Nivel despejado o partida ganada.
         if (state.invaders.every((invader) => !invader.alive) && !state.ended && !state.levelTransitionUntil) {
           if (state.level >= MAX_LEVELS) {
+            playSpaceInvadersSound('victory');
             finishGame('won');
           } else {
+            playSpaceInvadersSound('victory');
             state.levelTransitionUntil = now + 1800;
             state.divers = [];
             state.diversLeft = 0;
@@ -1021,6 +1159,7 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
       canvas.removeEventListener('pointerup', onPointerEnd);
       canvas.removeEventListener('pointercancel', onPointerEnd);
       canvas.removeEventListener('pointerleave', onPointerEnd);
+      stopSpaceInvadersMusic();
     };
   }, [bestScore, finishGame, onClose, startGame]);
 
