@@ -22,6 +22,15 @@ interface Diver {
   t: number;
   angle: number;
 }
+/** Bono cometa: pasa horizontalmente de un lado a otro del tablero. */
+interface Comet {
+  x: number;
+  y: number;
+  speed: number;
+  direction: 1 | -1;
+  startedAt: number;
+  duration: number;
+}
 interface InvadersState {
   playerX: number;
   pointerTarget: number | null;
@@ -42,6 +51,9 @@ interface InvadersState {
   invulnerableUntil: number;
   flashUntil: number;
   kamikazeHitFx: { x: number; y: number; until: number } | null;
+  comet: Comet | null;
+  cometPass: number;
+  cometHitFx: { x: number; y: number; until: number } | null;
   message: Aviso | null;
 }
 
@@ -67,8 +79,14 @@ const MARCHA_ACELERON = 48;
 /** Bajada de la formación en el nivel 1 (px/s); también sube un 10 % por nivel. */
 const DESCENSO_BASE = 5;
 const BONO_KAMIKAZE = 150;
+/** Bono por acertar al cometa: 300 puntos. */
+const BONO_COMET = 300;
+/** Bonos cometa que aparecen por nivel: 3 pases con duración decreciente. */
+const COMET_POR_NIVEL = 3;
+const DURACIONES_COMETAS = [3, 2.5, 2];
+const MARGEN_COMET = 70;
 
-type SpaceInvadersSoundName = 'shoot' | 'hit' | 'kamikaze' | 'kamikazeHit' | 'playerHit' | 'victory';
+type SpaceInvadersSoundName = 'shoot' | 'hit' | 'kamikaze' | 'kamikazeHit' | 'comet' | 'playerHit' | 'victory';
 interface SpaceInvadersNote {
   frequency: number;
   delay?: number;
@@ -152,6 +170,10 @@ function playSpaceInvadersSound(name: SpaceInvadersSoundName) {
     playSpaceInvadersNote({ frequency: 200, duration: 0.3, type: 'sawtooth', volume: 0.11, endFrequency: 40 });
     return;
   }
+  if (name === 'comet') {
+    playSpaceInvadersNote({ frequency: 880, duration: 0.36, type: 'square', volume: 0.1, endFrequency: 220 });
+    return;
+  }
   // Fanfarria espacial para el objetivo superado o la partida final.
   const victoryNotes: SpaceInvadersNote[] = [
     { frequency: 523.25, delay: 0, duration: 0.16, type: 'triangle', volume: 0.12 },
@@ -172,24 +194,43 @@ function startSpaceInvadersMusic() {
   gain.connect(audio.destination);
   spaceInvadersMusicGain = gain;
 
-  // Melodía alegre de fondo con arpegio.
-  const cheerfulNotes = [261.63, 329.63, 392, 523.25, 659.25];
+  // Música alegre tipo «Guerra de las Galaxias»: progresión de acordes con bajo y arpegio.
+  const CHORD_PROGRESION = [
+    { bass: 110, notes: [220, 261.63, 329.63] },
+    { bass: 87.31, notes: [174.61, 220, 261.63] },
+    { bass: 130.81, notes: [261.63, 329.63, 392] },
+    { bass: 98, notes: [196, 246.94, 293.66] },
+  ];
   let step = 0;
   const playStep = () => {
     if (!spaceInvadersMusicGain) return;
     const now = audio.currentTime;
+    const chord = CHORD_PROGRESION[Math.floor(step / 4) % CHORD_PROGRESION.length];
+    const noteIndex = step % 4;
+    const frequency = chord.notes[noteIndex];
     const oscillator = audio.createOscillator();
     const noteGain = audio.createGain();
-    const frequency = cheerfulNotes[step % cheerfulNotes.length];
-    oscillator.type = step % 2 === 0 ? 'sine' : 'triangle';
+    oscillator.type = noteIndex === 0 || noteIndex === 2 ? 'triangle' : 'sine';
     oscillator.frequency.setValueAtTime(frequency, now);
     noteGain.gain.setValueAtTime(0.0001, now);
-    noteGain.gain.exponentialRampToValueAtTime(0.1, now + 0.02);
-    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+    noteGain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
     oscillator.connect(noteGain);
     noteGain.connect(spaceInvadersMusicGain);
     oscillator.start(now);
-    oscillator.stop(now + 0.22);
+    oscillator.stop(now + 0.24);
+
+    const bassOscillator = audio.createOscillator();
+    const bassGain = audio.createGain();
+    bassOscillator.type = 'sine';
+    bassOscillator.frequency.setValueAtTime(chord.bass, now);
+    bassGain.gain.setValueAtTime(0.0001, now);
+    bassGain.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+    bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+    bassOscillator.connect(bassGain);
+    bassGain.connect(spaceInvadersMusicGain);
+    bassOscillator.start(now);
+    bassOscillator.stop(now + 0.26);
     step += 1;
   };
   playStep();
@@ -273,6 +314,9 @@ const createState = (): InvadersState => ({
   invulnerableUntil: performance.now() + 900,
   flashUntil: 0,
   kamikazeHitFx: null,
+  comet: null,
+  cometPass: 0,
+  cometHitFx: null,
   message: null,
 });
 
@@ -290,6 +334,9 @@ const prepareLevel = (state: InvadersState, level: number, ahora: number) => {
   state.enemyCooldown = 1.1;
   state.levelTransitionUntil = 0;
   state.kamikazeHitFx = null;
+  state.comet = null;
+  state.cometPass = 0;
+  state.cometHitFx = null;
   state.message = { text: `Nivel ${level} · ${level} kamikaze${level > 1 ? 's' : ''}`, until: ahora + 1800, tone: 'logro' };
 };
 
@@ -306,6 +353,20 @@ const createDiver = (state: InvadersState): Diver => {
     phase: Math.random() * Math.PI * 2,
     t: 0,
     angle: 0,
+  };
+};
+
+/** Suelta el bono cometa del pase indicado: 1 derecha→izquierda, 2 izquierda→derecha, 3 derecha→izquierda. */
+const createComet = (pass: number, ahora: number): Comet => {
+  const direction: 1 | -1 = pass % 2 === 0 ? -1 : 1;
+  const duration = DURACIONES_COMETAS[Math.min(pass, DURACIONES_COMETAS.length) - 1];
+  return {
+    x: direction === -1 ? WIDTH + 60 : -60,
+    y: 400 + Math.random() * 160,
+    speed: (WIDTH + MARGEN_COMET * 2) / duration,
+    direction,
+    startedAt: ahora,
+    duration,
   };
 };
 
@@ -774,6 +835,33 @@ const drawDiver = (ctx: CanvasRenderingContext2D, diver: Diver, ahora: number) =
   ctx.restore();
 };
 
+const drawComet = (ctx: CanvasRenderingContext2D, comet: Comet, ahora: number) => {
+  const pulso = 0.7 + 0.3 * Math.sin(ahora / 130);
+  const halo = ctx.createRadialGradient(comet.x, comet.y, 2, comet.x, comet.y, 36);
+  halo.addColorStop(0, `rgba(255, 214, 140, ${0.8 * pulso})`);
+  halo.addColorStop(0.4, 'rgba(255, 150, 60, .38)');
+  halo.addColorStop(1, 'rgba(255, 90, 20, 0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(comet.x, comet.y, 36, 0, Math.PI * 2);
+  ctx.fill();
+  const colaX = comet.x - comet.direction * 16;
+  const cola = ctx.createLinearGradient(comet.x, comet.y, colaX, comet.y);
+  cola.addColorStop(0, 'rgba(255, 220, 160, .95)');
+  cola.addColorStop(1, 'rgba(255, 110, 40, 0)');
+  ctx.fillStyle = cola;
+  ctx.beginPath();
+  ctx.moveTo(comet.x, comet.y - 5);
+  ctx.lineTo(colaX, comet.y - 11);
+  ctx.lineTo(colaX, comet.y + 11);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#fff6dd';
+  ctx.beginPath();
+  ctx.arc(comet.x, comet.y, 5, 0, Math.PI * 2);
+  ctx.fill();
+};
+
 /** Dashboard superior: puntos, nivel, vidas y récord en una barra translúcida. */
 const drawDashboard = (ctx: CanvasRenderingContext2D, state: InvadersState | null, bestScore: number) => {
   const x = 16;
@@ -1007,6 +1095,19 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
         });
         state.divers = state.divers.filter((diver) => diver.y < HEIGHT + 60);
 
+        // Bono cometa: pasa horizontalmente de un lado a otro del tablero.
+        if (state.comet) {
+          state.comet.x += state.comet.speed * delta * state.comet.direction;
+          const fuera = state.comet.direction === -1
+            ? state.comet.x < -MARGEN_COMET
+            : state.comet.x > WIDTH + MARGEN_COMET;
+          if (fuera) state.comet = null;
+        }
+        if (!state.comet && state.cometPass < COMET_POR_NIVEL && !state.levelTransitionUntil) {
+          state.comet = createComet(state.cometPass, now);
+          state.cometPass += 1;
+        }
+
         if (state.enemyCooldown <= 0 && alive.length) {
           const shooter = alive[Math.floor(Math.random() * alive.length)];
           state.shots.push({ x: shooter.x, y: shooter.y + 22, speed: 220 * factor, enemy: true });
@@ -1040,6 +1141,15 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
             state.shots.splice(shotIndex, 1);
             state.score += BONO_KAMIKAZE;
             state.message = { text: `¡Bono +${BONO_KAMIKAZE}!`, until: now + 1400, tone: 'logro' };
+          }
+          const cometa = state.comet;
+          if (cometa && Math.abs(cometa.x - shot.x) < 30 && Math.abs(cometa.y - shot.y) < 26) {
+            state.comet = null;
+            state.cometHitFx = { x: shot.x, y: shot.y, until: now + 350 };
+            playSpaceInvadersSound('comet');
+            state.shots.splice(shotIndex, 1);
+            state.score += BONO_COMET;
+            state.message = { text: `¡Bono +${BONO_COMET}!`, until: now + 1400, tone: 'logro' };
           }
         }
 
@@ -1107,12 +1217,23 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
 
         state.divers.forEach((diver) => drawDiver(ctx, diver, now));
         drawShots(ctx, state.shots);
+        if (state.comet) drawComet(ctx, state.comet, now);
 
         if (state.kamikazeHitFx && now < state.kamikazeHitFx.until) {
           const hitFx = state.kamikazeHitFx;
           const radius = 30 + (hitFx.until - now) * 0.2;
           const glow = ctx.createRadialGradient(hitFx.x, hitFx.y, 2, hitFx.x, hitFx.y, radius);
           glow.addColorStop(0, 'rgba(255, 150, 90, 0.55)');
+          glow.addColorStop(1, 'rgba(255, 80, 20, 0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(hitFx.x - radius, hitFx.y - radius, radius * 2, radius * 2);
+        }
+
+        if (state.cometHitFx && now < state.cometHitFx.until) {
+          const hitFx = state.cometHitFx;
+          const radius = 30 + (hitFx.until - now) * 0.2;
+          const glow = ctx.createRadialGradient(hitFx.x, hitFx.y, 2, hitFx.x, hitFx.y, radius);
+          glow.addColorStop(0, 'rgba(255, 170, 90, 0.55)');
           glow.addColorStop(1, 'rgba(255, 80, 20, 0)');
           ctx.fillStyle = glow;
           ctx.fillRect(hitFx.x - radius, hitFx.y - radius, radius * 2, radius * 2);
