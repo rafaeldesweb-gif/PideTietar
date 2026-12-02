@@ -49,8 +49,8 @@ export function deliveryIntervalFor(level: number): number {
 
 /**
  * Multiplicador de velocidad: arranca un 20 % más lento (START_SPEED_FACTOR =
- * 0,8 en el nivel 1), sube un 20 % por nivel y un 10 % cada 10 s dentro del
- * propio nivel.
+ * 0,8 en el nivel 1), sube un 25 % por nivel a partir del nivel 2 y un 10 % cada
+ * 10 s dentro del propio nivel.
  */
 export function speedMultiplier(level: number, levelElapsedMs: number): number {
   const steps = Math.max(0, Math.floor(levelElapsedMs / SPEED_ACCEL_INTERVAL_MS));

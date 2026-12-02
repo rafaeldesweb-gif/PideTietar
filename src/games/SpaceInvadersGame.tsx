@@ -56,8 +56,8 @@ const MAX_LEVELS = 5;
 /** Vidas máximas que se muestran en el dashboard (una extra por nivel superado). */
 const MAX_LIVES = 5;
 const START_LIVES = 3;
-/** Cada nivel acelera un 10 % las naves que bajan (formación, kamikazes y disparos). */
-const VELOCIDAD_POR_NIVEL = 0.1;
+/** Cada nivel acelera un 25 % las naves que bajan (formación, kamikazes y disparos). */
+const VELOCIDAD_POR_NIVEL = 0.25;
 /** La bajada del muro sube el doble: +20 % por nivel (5, 6, 7, 8 y 9 px/s). */
 const BAJADA_POR_NIVEL = 0.2;
 /** Marcha lateral de la formación en el nivel 1 (px/s) y acelerón al diezmarla. */
@@ -107,7 +107,7 @@ const buildFormation = (): Invader[] => Array.from({ length: COLS * ROWS }, (_, 
   row: Math.floor(index / COLS),
 }));
 
-/** Factor de velocidad de las naves que bajan: +10 % por nivel. */
+/** Factor de velocidad de las naves que bajan: +25 % por nivel. */
 const factorNivel = (level: number) => 1 + VELOCIDAD_POR_NIVEL * (level - 1);
 
 /** Factor de la bajada del muro: +20 % por nivel (hasta el 5). */
@@ -834,7 +834,7 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
         const total = state.invaders.length;
         const borde = alive.some((invader) => invader.x > WIDTH - 52 || invader.x < 52);
         if (borde) state.direction = state.direction === 1 ? -1 : 1;
-        // Marcha y bajada: la marcha sube un 10 % por nivel y la bajada un 20 %.
+        // Marcha y bajada: la marcha sube un 25 % por nivel y la bajada un 20 %.
         const velocidad = (MARCHA_BASE + (1 - alive.length / total) * MARCHA_ACELERON) * factor;
         const bajada = DESCENSO_BASE * factorBajada(state.level);
         alive.forEach((invader) => {
@@ -854,7 +854,7 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
         state.divers.forEach((diver) => {
           diver.t += delta;
           diver.y += diver.vy * delta;
-          // El zigzag lateral también se acelera un 10 % por nivel.
+          // El zigzag lateral también se acelera un 25 % por nivel.
           const onda = diver.t * diver.freq * factor + diver.phase;
           diver.x = clamp(diver.baseX + Math.sin(onda) * diver.amp, 30, WIDTH - 30);
           diver.angle = clamp(Math.cos(onda) * diver.amp * diver.freq * factor * 0.004, -0.35, 0.35);

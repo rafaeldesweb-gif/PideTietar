@@ -570,9 +570,9 @@ function currentLevelRule() {
   return levelRule(level);
 }
 
-// La velocidad inicial arranca un 20 % más lenta (0,8x) y sube un 20 % por
-// nivel; durante cada nivel, un 10 % cada 10 s. La fórmula vive en gameLogic
-// para poder probarla sin canvas.
+// La velocidad inicial arranca un 20 % más lenta (0,8x) y a partir del nivel 2
+// sube un 25 % por nivel; durante cada nivel, un 10 % cada 10 s. La fórmula vive
+// en gameLogic para poder probarla sin canvas.
 function currentSpeed() {
   return computeSpeedMultiplier(level, levelElapsedMs);
 }
