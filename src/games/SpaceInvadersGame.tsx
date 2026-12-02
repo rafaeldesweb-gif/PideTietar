@@ -41,6 +41,7 @@ interface InvadersState {
   ended: boolean;
   invulnerableUntil: number;
   flashUntil: number;
+  kamikazeHitFx: { x: number; y: number; until: number } | null;
   message: Aviso | null;
 }
 
@@ -67,7 +68,7 @@ const MARCHA_ACELERON = 48;
 const DESCENSO_BASE = 5;
 const BONO_KAMIKAZE = 150;
 
-type SpaceInvadersSoundName = 'shoot' | 'hit' | 'kamikaze' | 'victory';
+type SpaceInvadersSoundName = 'shoot' | 'hit' | 'kamikaze' | 'kamikazeHit' | 'playerHit' | 'victory';
 interface SpaceInvadersNote {
   frequency: number;
   delay?: number;
@@ -143,6 +144,14 @@ function playSpaceInvadersSound(name: SpaceInvadersSoundName) {
     playSpaceInvadersNote({ frequency: 720, duration: 0.32, type: 'sawtooth', volume: 0.09, endFrequency: 120 });
     return;
   }
+  if (name === 'kamikazeHit') {
+    playSpaceInvadersNote({ frequency: 680, duration: 0.34, type: 'square', volume: 0.1, endFrequency: 140 });
+    return;
+  }
+  if (name === 'playerHit') {
+    playSpaceInvadersNote({ frequency: 200, duration: 0.3, type: 'sawtooth', volume: 0.11, endFrequency: 40 });
+    return;
+  }
   // Fanfarria espacial para el objetivo superado o la partida final.
   const victoryNotes: SpaceInvadersNote[] = [
     { frequency: 523.25, delay: 0, duration: 0.16, type: 'triangle', volume: 0.12 },
@@ -163,15 +172,15 @@ function startSpaceInvadersMusic() {
   gain.connect(audio.destination);
   spaceInvadersMusicGain = gain;
 
-  // Bajo espacial repetitivo con un pequeño movimiento de octava.
-  const bassline = [110, 110, 164.81, 220, 164.81];
+  // Melodía alegre de fondo con arpegio.
+  const cheerfulNotes = [261.63, 329.63, 392, 523.25, 659.25];
   let step = 0;
   const playStep = () => {
     if (!spaceInvadersMusicGain) return;
     const now = audio.currentTime;
     const oscillator = audio.createOscillator();
     const noteGain = audio.createGain();
-    const frequency = bassline[step % bassline.length];
+    const frequency = cheerfulNotes[step % cheerfulNotes.length];
     oscillator.type = step % 2 === 0 ? 'sine' : 'triangle';
     oscillator.frequency.setValueAtTime(frequency, now);
     noteGain.gain.setValueAtTime(0.0001, now);
@@ -263,6 +272,7 @@ const createState = (): InvadersState => ({
   ended: false,
   invulnerableUntil: performance.now() + 900,
   flashUntil: 0,
+  kamikazeHitFx: null,
   message: null,
 });
 
@@ -279,6 +289,7 @@ const prepareLevel = (state: InvadersState, level: number, ahora: number) => {
   state.shots = [];
   state.enemyCooldown = 1.1;
   state.levelTransitionUntil = 0;
+  state.kamikazeHitFx = null;
   state.message = { text: `Nivel ${level} · ${level} kamikaze${level > 1 ? 's' : ''}`, until: ahora + 1800, tone: 'logro' };
 };
 
@@ -1023,6 +1034,8 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
             (diver) => Math.abs(diver.x - shot.x) < 26 && Math.abs(diver.y - shot.y) < 24,
           );
           if (kamikaze !== -1) {
+            state.kamikazeHitFx = { x: shot.x, y: shot.y, until: now + 350 };
+            playSpaceInvadersSound('kamikazeHit');
             state.divers.splice(kamikaze, 1);
             state.shots.splice(shotIndex, 1);
             state.score += BONO_KAMIKAZE;
@@ -1042,6 +1055,7 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
             if (choqueKamikaze) {
               state.divers = state.divers.filter((diver) => diver !== choqueKamikaze);
             }
+            playSpaceInvadersSound('playerHit');
             state.lives -= 1;
             state.flashUntil = now + 420;
             if (state.lives <= 0) {
@@ -1093,6 +1107,16 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
 
         state.divers.forEach((diver) => drawDiver(ctx, diver, now));
         drawShots(ctx, state.shots);
+
+        if (state.kamikazeHitFx && now < state.kamikazeHitFx.until) {
+          const hitFx = state.kamikazeHitFx;
+          const radius = 30 + (hitFx.until - now) * 0.2;
+          const glow = ctx.createRadialGradient(hitFx.x, hitFx.y, 2, hitFx.x, hitFx.y, radius);
+          glow.addColorStop(0, 'rgba(255, 150, 90, 0.55)');
+          glow.addColorStop(1, 'rgba(255, 80, 20, 0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(hitFx.x - radius, hitFx.y - radius, radius * 2, radius * 2);
+        }
 
         const invulnerable = screenRef.current === 'playing' && now < state.invulnerableUntil;
         ctx.globalAlpha = invulnerable ? 0.45 + 0.4 * Math.abs(Math.sin(now / 90)) : 1;
