@@ -30,7 +30,7 @@ export const ErrorPage: React.FC<ErrorPageProps> = ({
 
         <div className="bg-stone-50 dark:bg-stone-800/60 p-3 rounded-lg text-xs text-stone-500 dark:text-stone-400 text-left mb-6 font-mono">
           <span>Código de estado: </span>
-          <span className="text-amber-600 font-bold">ERR_TIETAR_DISPATCH</span>
+          <span className="text-amber-600 font-bold">ERR_PIDEYA_DISPATCH</span>
           <br />
           <span>Localidad actual: </span>Valle del Tiétar
         </div>

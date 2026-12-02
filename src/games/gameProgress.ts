@@ -1,5 +1,5 @@
 /**
- * Progreso de PideTiétar Play.
+ * Progreso de PideYa Play.
  *
  * Los niveles completados se guardan como enteros ordenados. El servidor es la
  * fuente definitiva (`/api/game/progress`), pero `sessionStorage` conserva el

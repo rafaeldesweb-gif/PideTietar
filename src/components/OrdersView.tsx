@@ -96,7 +96,7 @@ export const OrdersView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-4">
         <div>
           <h1 className="text-2xl font-bold font-serif text-stone-900 dark:text-stone-100">
-            {isSuperAdmin ? 'Panel de control de pedidos' : (currentUser?.role === 'BUSINESS_ADMIN' ? 'Pedidos del negocio' : 'Mis Pedidos en PideTiétar')}
+            {isSuperAdmin ? 'Panel de control de pedidos' : (currentUser?.role === 'BUSINESS_ADMIN' ? 'Pedidos del negocio' : 'Mis Pedidos en PideYa')}
           </h1>
           <p className="text-xs text-stone-500">
             {isSuperAdmin

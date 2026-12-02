@@ -1,6 +1,6 @@
 {
-  "name": "PideTiétar - Todo el valle a tu puerta",
-  "short_name": "PideTiétar",
+  "name": "PideYa - Todo el valle a tu puerta",
+  "short_name": "PideYa",
   "description": "Plataforma de delivery y comercio local en el Valle del Tiétar con gestión de pedidos, negocios, repartidores, pagos y sincronización.",
   "id": "/",
   "start_url": "/",
@@ -27,7 +27,7 @@
     {
       "name": "Contacto",
       "short_name": "Contacto",
-      "description": "Escríbenos al equipo de PideTiétar",
+      "description": "Escríbenos al equipo de PideYa",
       "url": "#contacto",
       "icons": [{ "src": "/Logo.png", "sizes": "192x192" }]
     }
@@ -68,7 +68,7 @@
       "src": "/og-image.jpg",
       "sizes": "1200x630",
       "type": "image/jpeg",
-      "label": "PideTiétar - Portada"
+      "label": "PideYa - Portada"
     }
   ]
 }

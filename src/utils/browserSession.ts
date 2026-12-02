@@ -1,7 +1,7 @@
 // Ninguna credencial ni dato de una cuenta debe sobrevivir en localStorage.
 // sessionStorage conserva la sesión durante F5, pero pertenece a la pestaña.
-const PERSONAL_KEYS = ['pidetietar_token', 'pidetietar_orders', 'pidetietar_cart', 'pidetietar_google_token', 'pidetietar_device_id'];
-const EXIT_MARKER = 'pidetietar_session_page_exited';
+const PERSONAL_KEYS = ['pideya_token', 'pideya_orders', 'pideya_cart', 'pideya_google_token', 'pideya_device_id'];
+const EXIT_MARKER = 'pideya_session_page_exited';
 const memory = new Map<string, string>();
 
 export const sessionStore = {
@@ -67,11 +67,11 @@ export function watchBrowserSession(onRestoredPage: () => void): () => void {
 initializeBrowserSession();
 
 export function getBrowserDeviceId(): string {
-  let id = sessionStore.getItem('pidetietar_device_id');
+  let id = sessionStore.getItem('pideya_device_id');
   if (!id) {
     id = typeof crypto.randomUUID === 'function' ? crypto.randomUUID()
       : [...crypto.getRandomValues(new Uint8Array(24))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-    sessionStore.setItem('pidetietar_device_id', id);
+    sessionStore.setItem('pideya_device_id', id);
   }
   return id;
 }

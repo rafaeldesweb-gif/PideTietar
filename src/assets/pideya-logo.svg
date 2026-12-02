@@ -1,5 +1,5 @@
 <svg width="1400" height="420" viewBox="0 0 1400 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
-  <title id="title">PideTiétar</title>
+  <title id="title">PideYa</title>
   <desc id="desc">Logo principal con insignia naranja, lobo central y texto grande.</desc>
   <defs>
     <linearGradient id="gradOrange" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -58,6 +58,6 @@
 
   <g transform="translate(350 102)" filter="url(#textShadow)">
     <text x="0" y="130" font-size="196" font-weight="900" font-family="Arial Black, Segoe UI, sans-serif" fill="url(#gradText)" stroke="#A32300" stroke-width="12" paint-order="stroke fill" letter-spacing="-6">Pide</text>
-    <text x="488" y="130" font-size="196" font-weight="900" font-family="Arial Black, Segoe UI, sans-serif" fill="url(#gradText)" stroke="#A32300" stroke-width="12" paint-order="stroke fill" letter-spacing="-6">Tiétar</text>
+    <text x="430" y="130" font-size="196" font-weight="900" font-family="Arial Black, Segoe UI, sans-serif" fill="url(#gradText)" stroke="#A32300" stroke-width="12" paint-order="stroke fill" letter-spacing="-6">Ya</text>
   </g>
 </svg>

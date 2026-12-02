@@ -36,7 +36,7 @@ export class GameErrorBoundary extends Component<
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     this.setState({ error });
     // eslint-disable-next-line no-console
-    console.error(`[PideTietar Play] Error en juego "${this.props.gameTitle}":`, error, errorInfo.componentStack);
+    console.error(`[PideYa Play] Error en juego "${this.props.gameTitle}":`, error, errorInfo.componentStack);
   }
 
   render(): ReactNode {

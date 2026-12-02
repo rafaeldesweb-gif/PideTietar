@@ -1,4 +1,4 @@
-// Types for PideTiétar Delivery Platform
+// Types for PideYa Delivery Platform
 
 export type UserRole = 
   | 'CLIENT' 

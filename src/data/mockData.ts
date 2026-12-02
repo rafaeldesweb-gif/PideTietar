@@ -45,7 +45,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   },
   {
     id: 'sub-pro',
-    name: 'PideTiétar Club Plus (Cliente)',
+    name: 'PideYa Club Plus (Cliente)',
     tier: 'PRO_MONTHLY',
     priceEur: 6.99,
     interval: 'month',

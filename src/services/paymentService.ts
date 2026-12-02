@@ -192,7 +192,7 @@ export async function createStripeConnectAccount(
 /**
  * Crea un Payment Intent en Stripe con la lógica de marketplace:
  * - El cliente paga el importe total.
- * - PideTiétar retiene su comisión (application_fee).
+ * - PideYa retiene su comisión (application_fee).
  * - El resto se transfiere automáticamente a la cuenta conectada del negocio.
  */
 export async function createStripePaymentIntent(

@@ -40,8 +40,8 @@ test('añade un nivel completado en orden y sin duplicados', () => {
 
 test('genera una caché distinta para cada usuario', () => {
   assert.notEqual(
-    userProgressKey('pidetietar-game-memory-html-completed-v1', 'usuario-a'),
-    userProgressKey('pidetietar-game-memory-html-completed-v1', 'usuario-b'),
+    userProgressKey('pideya-game-memory-html-completed-v1', 'usuario-a'),
+    userProgressKey('pideya-game-memory-html-completed-v1', 'usuario-b'),
   );
   assert.equal(
     userProgressKey('progreso', 'usuario/a'),

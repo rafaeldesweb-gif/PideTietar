@@ -12,7 +12,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 // Regresión de perfiles con un servidor y una SQLite temporales, sin Hostinger.
 test('el perfil se guarda con sesiones nuevas y con el ID antiguo del superadmin', { timeout: 30000 }, async (t) => {
-  const temporaryDirectory = await mkdtemp(path.join(tmpdir(), 'pidetietar-perfil-'));
+  const temporaryDirectory = await mkdtemp(path.join(tmpdir(), 'pideya-perfil-'));
   const socket = createServer();
   socket.listen(0, '127.0.0.1');
   await once(socket, 'listening');

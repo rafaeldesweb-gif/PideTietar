@@ -1,5 +1,5 @@
 /**
- * Memory – juego de parejas de PideTiétar Play.
+ * Memory – juego de parejas de PideYa Play.
  *
  * Diez niveles con dibujos distintos (frutas, animales, mar, espacio…) que van
  * de 16 a 24 parejas. Los niveles se abren al completar el anterior y el
@@ -37,8 +37,8 @@ interface Card extends MemoryCard {
   matched: boolean;
 }
 
-const COMPLETED_KEY = 'pidetietar-game-memory-html-completed-v1';
-const SCORE_KEY = 'pidetietar-game-memory-html-best-v1';
+const COMPLETED_KEY = 'pideya-game-memory-html-completed-v1';
+const SCORE_KEY = 'pideya-game-memory-html-best-v1';
 
 const dealCards = (level: MemoryLevel): Card[] =>
   createDeck(level).map((card) => ({ ...card, revealed: false, matched: false }));
@@ -211,21 +211,21 @@ export default function MemoryHtmlGame({ onClose }: MemoryHtmlGameProps) {
   const boardStyle = { '--cols': columns, '--rows': rows } as CSSProperties;
 
   return (
-    <section className="pidetietar-memory-html" aria-label="Juego Memory">
-      <div className="pidetietar-memory-html__shell">
-        <header className="pidetietar-memory-html__header">
+    <section className="pideya-memory-html" aria-label="Juego Memory">
+      <div className="pideya-memory-html__shell">
+        <header className="pideya-memory-html__header">
           <div>
-            <span className="pidetietar-memory-html__eyebrow">PideTiétar Play</span>
+            <span className="pideya-memory-html__eyebrow">PideYa Play</span>
             <h2>Memory</h2>
             <p>
               Nivel {level.id} de {MEMORY_LEVELS.length} · {level.pairs} parejas · {level.name}
             </p>
           </div>
-          <div className="pidetietar-memory-html__tools">
+          <div className="pideya-memory-html__tools">
             {started && !finished && (
               <button
                 type="button"
-                className="pidetietar-memory-html__close"
+                className="pideya-memory-html__close"
                 aria-label="Reiniciar la partida"
                 title="Reiniciar la partida"
                 onClick={() => startLevel(level)}
@@ -235,7 +235,7 @@ export default function MemoryHtmlGame({ onClose }: MemoryHtmlGameProps) {
             )}
             <button
               type="button"
-              className="pidetietar-memory-html__close"
+              className="pideya-memory-html__close"
               aria-label="Salir de Memory"
               onClick={onClose}
             >
@@ -245,7 +245,7 @@ export default function MemoryHtmlGame({ onClose }: MemoryHtmlGameProps) {
         </header>
 
         {/* Selector de niveles: se abre uno nuevo al completar el anterior. */}
-        <nav className="pidetietar-memory-html__levels" aria-label="Niveles">
+        <nav className="pideya-memory-html__levels" aria-label="Niveles">
           {MEMORY_LEVELS.map((item, index) => {
             const isActive = index === levelIndex;
             const isDone = completed.includes(item.id);
@@ -255,7 +255,7 @@ export default function MemoryHtmlGame({ onClose }: MemoryHtmlGameProps) {
                 key={item.id}
                 type="button"
                 disabled={isLocked}
-                className={`pidetietar-memory-html__level${isActive ? ' is-active' : ''}${
+                className={`pideya-memory-html__level${isActive ? ' is-active' : ''}${
                   isLocked ? ' is-locked' : ''
                 }${isDone ? ' is-done' : ''}`}
                 aria-current={isActive ? 'true' : undefined}
@@ -271,7 +271,7 @@ export default function MemoryHtmlGame({ onClose }: MemoryHtmlGameProps) {
               >
                 {isLocked ? <Lock /> : <span>{item.id}</span>}
                 {isDone && (
-                  <span className="pidetietar-memory-html__level-done" aria-hidden="true">
+                  <span className="pideya-memory-html__level-done" aria-hidden="true">
                     <Check />
                   </span>
                 )}
@@ -280,7 +280,7 @@ export default function MemoryHtmlGame({ onClose }: MemoryHtmlGameProps) {
           })}
         </nav>
 
-        <div className="pidetietar-memory-html__stats">
+        <div className="pideya-memory-html__stats">
           <span>
             <Clock3 /> {seconds}s
           </span>
@@ -292,9 +292,9 @@ export default function MemoryHtmlGame({ onClose }: MemoryHtmlGameProps) {
           </span>
         </div>
 
-        <div className="pidetietar-memory-html__board-wrap">
+        <div className="pideya-memory-html__board-wrap">
           <div
-            className={`pidetietar-memory-html__board${
+            className={`pideya-memory-html__board${
               !started || finished ? ' is-dimmed' : ''
             }`}
             style={boardStyle}
@@ -307,7 +307,7 @@ export default function MemoryHtmlGame({ onClose }: MemoryHtmlGameProps) {
                 <button
                   key={card.id}
                   type="button"
-                  className={`pidetietar-memory-html__card${open ? ' is-open' : ''}${
+                  className={`pideya-memory-html__card${open ? ' is-open' : ''}${
                     card.matched ? ' is-matched' : ''
                   }`}
                   aria-label={
@@ -317,13 +317,13 @@ export default function MemoryHtmlGame({ onClose }: MemoryHtmlGameProps) {
                   }
                   onClick={() => chooseCard(index)}
                 >
-                  <span className="pidetietar-memory-html__card-inner">
+                  <span className="pideya-memory-html__card-inner">
                     <span
-                      className="pidetietar-memory-html__card-face pidetietar-memory-html__card-face--back"
+                      className="pideya-memory-html__card-face pideya-memory-html__card-face--back"
                       aria-hidden="true"
                     />
                     <span
-                      className="pidetietar-memory-html__card-face pidetietar-memory-html__card-face--front"
+                      className="pideya-memory-html__card-face pideya-memory-html__card-face--front"
                       aria-hidden="true"
                     >
                       {card.symbol}
@@ -337,46 +337,46 @@ export default function MemoryHtmlGame({ onClose }: MemoryHtmlGameProps) {
           {/* Inicio y final se pintan sobre el tablero: así la acción principal
               siempre queda a la vista, sin hacer scroll. */}
           {!started && (
-            <div className="pidetietar-memory-html__overlay">
+            <div className="pideya-memory-html__overlay">
               <button
                 type="button"
-                className="pidetietar-memory-html__primary"
+                className="pideya-memory-html__primary"
                 onClick={() => startLevel(level)}
               >
                 <Play /> Empezar
               </button>
-              <small className="pidetietar-memory-html__hint">
+              <small className="pideya-memory-html__hint">
                 Encuentra las {level.pairs} parejas con el menor número de movimientos.
               </small>
             </div>
           )}
 
           {finished && (
-            <div className="pidetietar-memory-html__overlay">
-              <div className="pidetietar-memory-html__success" role="status">
+            <div className="pideya-memory-html__overlay">
+              <div className="pideya-memory-html__success" role="status">
                 <b>¡Nivel superado!</b>
                 <small>
                   {level.pairs} parejas · {moves} movimientos · {formatTime(seconds)} · Puntuación{' '}
                   {score}
                   {saving ? ' · Guardando…' : ''}
                 </small>
-                <div className="pidetietar-memory-html__actions">
+                <div className="pideya-memory-html__actions">
                   {levelIndex < MEMORY_LEVELS.length - 1 ? (
                     <button
                       type="button"
-                      className="pidetietar-memory-html__primary"
+                      className="pideya-memory-html__primary"
                       onClick={goToNextLevel}
                     >
                       Siguiente nivel <ChevronRight />
                     </button>
                   ) : (
-                    <p className="pidetietar-memory-html__finale">
+                    <p className="pideya-memory-html__finale">
                       ¡Has completado los diez niveles!
                     </p>
                   )}
                   <button
                     type="button"
-                    className="pidetietar-memory-html__secondary"
+                    className="pideya-memory-html__secondary"
                     onClick={() => startLevel(level)}
                   >
                     <RotateCcw /> Repetir

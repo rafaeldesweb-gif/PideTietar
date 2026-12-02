@@ -507,7 +507,7 @@ export default function FlappyBirdGame({ onClose }: FlappyBirdGameProps) {
   const starsRef = useRef<Star[]>([]);
   const cloudsRef = useRef<Cloud[]>([]);
   const [screen, setScreen] = useState<Screen>('start');
-  const { bestScore, saving, saveScore } = useGameScore('flappy-bird', 'pidetietar-game-flappy-bird-best-v1');
+  const { bestScore, saving, saveScore } = useGameScore('flappy-bird', 'pideya-game-flappy-bird-best-v1');
 
   useEffect(() => { screenRef.current = screen; }, [screen]);
 
@@ -654,10 +654,10 @@ export default function FlappyBirdGame({ onClose }: FlappyBirdGameProps) {
   }, [bestScore, finishGame, flap, onClose]);
 
   return (
-    <section className="pidetietar-flappy" aria-label="Juego Flappy Bird">
-      <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="pidetietar-flappy__canvas" />
-      {screen === 'start' && <div className="pidetietar-flappy__panel"><span>PideTiétar Play</span><h2>Flappy Bird</h2><p>Empiezas con 3 vidas y 7 golpes por vida. Cada nivel te regala una vida extra.</p><button type="button" onClick={startGame}><Play /> Empezar</button><small>Espacio, flecha arriba o toque para volar</small></div>}
-      {screen === 'over' && <div className="pidetietar-flappy__panel"><span>Fin de la partida</span><h2>¡Sigue volando!</h2><p>Puntuación: {stateRef.current?.score ?? 0} · Nivel {stateRef.current?.level ?? 1}/5 · Récord: {bestScore}</p><button type="button" onClick={startGame}><RotateCcw /> Volver a jugar</button><button type="button" className="is-secondary" onClick={onClose}><X /> Salir</button>{saving && <small>Guardando puntuación…</small>}</div>}
+    <section className="pideya-flappy" aria-label="Juego Flappy Bird">
+      <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="pideya-flappy__canvas" />
+      {screen === 'start' && <div className="pideya-flappy__panel"><span>PideYa Play</span><h2>Flappy Bird</h2><p>Empiezas con 3 vidas y 7 golpes por vida. Cada nivel te regala una vida extra.</p><button type="button" onClick={startGame}><Play /> Empezar</button><small>Espacio, flecha arriba o toque para volar</small></div>}
+      {screen === 'over' && <div className="pideya-flappy__panel"><span>Fin de la partida</span><h2>¡Sigue volando!</h2><p>Puntuación: {stateRef.current?.score ?? 0} · Nivel {stateRef.current?.level ?? 1}/5 · Récord: {bestScore}</p><button type="button" onClick={startGame}><RotateCcw /> Volver a jugar</button><button type="button" className="is-secondary" onClick={onClose}><X /> Salir</button>{saving && <small>Guardando puntuación…</small>}</div>}
     </section>
   );
 }

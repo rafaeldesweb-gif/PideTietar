@@ -27,8 +27,8 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
   useEffect(() => {
     const baseUrl = 'https://pidetietar.com';
     const pageTitle = title
-      ? `${title} · PideTiétar`
-      : 'PideTiétar - Todo el valle a tu puerta';
+      ? (title.includes('PideYa') ? title : `${title} · PideYa`)
+      : 'PideYa - Todo el valle a tu puerta';
     const pageDesc =
       description ||
       'Plataforma de delivery y comercio local en el Valle del Tiétar con gestión de pedidos, negocios, repartidores, pagos y sincronización.';
@@ -57,7 +57,7 @@ export const SeoHead: React.FC<SeoHeadProps> = ({
     setMeta('og:description', pageDesc, true);
     setMeta('og:type', type, true);
     setMeta('og:url', pageUrl, true);
-    setMeta('og:site_name', 'PideTiétar', true);
+    setMeta('og:site_name', 'PideYa', true);
     setMeta('og:image', pageImage, true);
     setMeta('og:image:width', '1200', true);
     setMeta('og:image:height', '630', true);

@@ -10,7 +10,7 @@ import { createServer } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 
 export async function startTestApp(t, { geoapifyApiKey = '', preload, sessionDisconnectMs = 3600000 } = {}) {
-  const directory = await mkdtemp(path.join(tmpdir(), 'pidetietar-crud-'));
+  const directory = await mkdtemp(path.join(tmpdir(), 'pideya-crud-'));
   const socket = createServer();
   socket.listen(0, '127.0.0.1');
   await once(socket, 'listening');

@@ -60,13 +60,13 @@
 }
 
 .project-logo-split__wordmark {
-  width: 80px;
+  width: 57px;
   height: 24px;
 }
 
 .project-logo-split__wordmark img {
   top: -56px;
-  left: 0;
+  left: -12px;
   width: 80px;
 }
 
@@ -89,12 +89,13 @@
   }
 
   .project-logo-split__wordmark {
-    width: 64px;
+    width: 45px;
     height: 20px;
   }
 
   .project-logo-split__wordmark img {
     top: -48px;
+    left: -9px;
     width: 64px;
   }
 }
@@ -119,12 +120,13 @@
   }
 
   .project-logo-split__wordmark {
-    width: 70px;
+    width: 49px;
     height: 20px;
   }
 
   .project-logo-split__wordmark img {
     top: -50px;
+    left: -10px;
     width: 70px;
   }
 }
@@ -152,18 +154,19 @@
   }
 
   .project-logo-split__wordmark {
-    width: 62px;
+    width: 44px;
     height: 18px;
   }
 
   .project-logo-split__wordmark img {
     top: -44px;
+    left: -9px;
     width: 62px;
   }
 }
 
 /* Banner de producto: medidas de la referencia en escritorio, con ajuste móvil. */
-.pidetietar-card-border {
+.pideya-card-border {
   border-color: #fff;
 }
 
@@ -554,7 +557,7 @@ html.dark textarea.field-ink::placeholder {
   color: #a8a29e;
 }
 
-/* ===== PideTiétar Play: cabecera divisoria entre el catálogo y los juegos =====
+/* ===== PideYa Play: cabecera divisoria entre el catálogo y los juegos =====
    Mantiene la paleta naranja/ámbar de la marca con un degradado brillante y
    reglas con diamantes, en sintonía con las portadas arcade de los juegos. */
 

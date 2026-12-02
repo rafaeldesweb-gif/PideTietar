@@ -1,6 +1,6 @@
 # Atribuciones de los juegos integrados
 
-Estos juegos se han portado a componentes React aislados para PideTiétar Play.
+Estos juegos se han portado a componentes React aislados para PideYa Play.
 Se conserva la referencia a los proyectos originales y sus licencias:
 
 - **Breakout**: [akshatjain02/Breakout](https://github.com/akshatjain02/Breakout), licencia MIT.
@@ -21,5 +21,5 @@ sobre un degradado suave para que las fichas se distingan bien. La portada
 `public/assets/games/classic-puzzle/icon.jpg` se compone con el nivel 10 usando
 `sharp`.
 
-La integración usa componentes React y estilos propios de PideTiétar; no carga las
+La integración usa componentes React y estilos propios de PideYa; no carga las
 hojas de estilo, librerías externas ni recursos remotos de los proyectos originales.

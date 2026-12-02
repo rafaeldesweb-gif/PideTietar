@@ -134,12 +134,12 @@ export function buildActivityReport({ user, orders, businesses = [], localities 
     day, summary,
     mail: {
       to: user.email,
-      subject: `${global ? 'Reporte global' : 'Reporte diario'} PideTiétar · ${day}`,
+      subject: `${global ? 'Reporte global' : 'Reporte diario'} PideYa · ${day}`,
       heading: title,
       preheader: `${day}: ${summary.orders} pedidos con movimientos.`,
       text,
       bodyHtml: `<div style="white-space:pre-wrap; overflow-wrap:anywhere; font-family:Arial,sans-serif; font-size:13px; line-height:21px;">${escapeHtml(text)}</div>`,
-      attachments: [{ filename: `pidetietar-${global ? 'global' : 'actividad'}-${day}.csv`, content: `\uFEFF${csvRows.map((row) => row.map(csvCell).join(';')).join('\r\n')}`, contentType: 'text/csv; charset=utf-8' }],
+      attachments: [{ filename: `pideya-${global ? 'global' : 'actividad'}-${day}.csv`, content: `\uFEFF${csvRows.map((row) => row.map(csvCell).join(';')).join('\r\n')}`, contentType: 'text/csv; charset=utf-8' }],
     },
   };
 }

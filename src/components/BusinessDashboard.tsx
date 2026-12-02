@@ -221,7 +221,7 @@ export const BusinessDashboard: React.FC<BusinessDashboardProps> = ({ initialBus
     removableIngredients: '',
     additionalIngredients: '',
     priceCents: '0',
-    imageUrl: '/PideTietar_logo_animado.webp',
+    imageUrl: '/PideYa_logo_animado.webp',
     categoryId: '',
     isAvailable: true,
     allergens: '',
@@ -784,7 +784,7 @@ export const BusinessDashboard: React.FC<BusinessDashboardProps> = ({ initialBus
       removableIngredients: '',
       additionalIngredients: '',
       priceCents: '0',
-      imageUrl: '/PideTietar_logo_animado.webp',
+      imageUrl: '/PideYa_logo_animado.webp',
       categoryId: defaultCategoryIdForBusiness(),
       isAvailable: true,
       allergens: '',
@@ -841,7 +841,7 @@ export const BusinessDashboard: React.FC<BusinessDashboardProps> = ({ initialBus
           .map(parseExtraIngredient)
           .filter(Boolean) as Array<{ name: string; priceCents: number }>,
       priceCents: Math.round(normalizedPrice * 100),
-      imageUrl: catalogForm.imageUrl || '/PideTietar_logo_animado.webp',
+      imageUrl: catalogForm.imageUrl || '/PideYa_logo_animado.webp',
       categoryId: catalogForm.categoryId,
       taxPercentage: 10,
       isAvailable: catalogForm.isAvailable,
@@ -1893,7 +1893,7 @@ export const BusinessDashboard: React.FC<BusinessDashboardProps> = ({ initialBus
                       </div>
                       <MediaView
                         src={catalogForm.imageUrl || undefined}
-                        defaultSrc="/PideTietar_logo_animado.webp"
+                        defaultSrc="/PideYa_logo_animado.webp"
                         alt={catalogForm.name}
                         className="mt-2 w-full h-24 rounded-xl border border-[#e6d7c5]"
                         showLoading
@@ -1943,7 +1943,7 @@ export const BusinessDashboard: React.FC<BusinessDashboardProps> = ({ initialBus
                 <ProjectLogo variant="badge" className="h-12 w-auto max-w-[180px] shrink-0" />
                 <div>
                   <div className="text-[10px] font-bold uppercase tracking-wider text-stone-500">Resumen diario</div>
-                  <h2 className="text-xl font-black text-stone-900">Estadísticas PideTiétar</h2>
+                  <h2 className="text-xl font-black text-stone-900">Estadísticas PideYa</h2>
                 </div>
               </div>
 
@@ -2108,7 +2108,7 @@ export const BusinessDashboard: React.FC<BusinessDashboardProps> = ({ initialBus
                         >
                           términos y condiciones para repartidores
                         </a>{' '}
-                        de PideTiétar.
+                        de PideYa.
                         <FieldError message={courierFormErrors.termsAccepted} />
                       </span>
                     </label>

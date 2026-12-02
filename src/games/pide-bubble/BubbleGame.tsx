@@ -330,7 +330,7 @@ export default function BubbleGame({ onScoreSubmit }: BubbleGameProps) {
       setCelebrating(true);
     }
 
-    // Guarda la puntuación en el ranking de PideTietar Play.
+    // Guarda la puntuación en el ranking de PideYa Play.
     onScoreSubmit?.(score, currentLevel.level);
   }, [currentLevel.level, maxUnlockedLevel, onScoreSubmit, score]);
 

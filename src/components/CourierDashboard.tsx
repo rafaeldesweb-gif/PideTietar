@@ -62,7 +62,7 @@ export const CourierDashboard: React.FC = () => {
           </div>
           <div>
             <h1 className="text-xl font-bold font-serif text-stone-900 dark:text-stone-100">
-              Panel del Repartidor Tiétar
+              Panel del Repartidor PideYa
             </h1>
             <p className="text-xs text-stone-500">
               Vehículo: Patinete eléctrico homologado • Zona: Valle del Tiétar

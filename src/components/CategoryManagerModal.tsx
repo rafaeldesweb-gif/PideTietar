@@ -15,7 +15,7 @@ interface CategoryManagerModalProps {
   onClose: () => void;
 }
 
-const DEFAULT_CATEGORY_IMAGE = '/PideTietar_logo_animado.webp';
+const DEFAULT_CATEGORY_IMAGE = '/PideYa_logo_animado.webp';
 
 export const CategoryManagerModal: React.FC<CategoryManagerModalProps> = ({
   open,

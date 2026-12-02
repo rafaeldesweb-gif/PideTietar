@@ -1,4 +1,4 @@
-# Base de datos de PideTiétar
+# Base de datos de PideYa
 
 Este esquema está diseñado para un entorno de producción con PostgreSQL 15+.
 

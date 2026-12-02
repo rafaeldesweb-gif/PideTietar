@@ -173,14 +173,14 @@ const API_BASE = '/api';
 // siga mostrando filas que no están en la base de datos. El token de sesión no
 // se toca.
 const LEGACY_DATA_CACHE_KEYS = [
-  'pidetietar_localities',
-  'pidetietar_businesses',
-  'pidetietar_products',
-  'pidetietar_selected_locality',
-  'pidetietar_orders',
-  'pidetietar_cart',
+  'pideya_localities',
+  'pideya_businesses',
+  'pideya_products',
+  'pideya_selected_locality',
+  'pideya_orders',
+  'pideya_cart',
 ];
-const DATA_CACHE_RESET_KEY = 'pidetietar_seed_cache_cleared_v1';
+const DATA_CACHE_RESET_KEY = 'pideya_seed_cache_cleared_v1';
 
 if (typeof window !== 'undefined') {
   try {
@@ -587,7 +587,7 @@ const upsertOrderList = (previous: Order[], incoming: Order): Order[] => {
 
 // La sesión viaja en un token firmado por el backend. Se guarda aquí para que
 // cada petición pueda presentarlo en la cabecera Authorization.
-const SESSION_TOKEN_KEY = 'pidetietar_token';
+const SESSION_TOKEN_KEY = 'pideya_token';
 
 export const getSessionToken = (): string => {
   if (typeof window === 'undefined') return '';
@@ -670,7 +670,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     document.documentElement.classList.remove('dark');
-    localStorage.setItem('pidetietar_theme', 'light');
+    localStorage.setItem('pideya_theme', 'light');
   }, []);
 
   const toggleDarkMode = () => setIsDarkMode(false);
@@ -751,7 +751,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         // la caché local no debe resucitar pedidos ya borrados.
         const nextOrders = ordersData.map(normalizeOrder);
         setOrders(nextOrders);
-        sessionStore.setItem('pidetietar_orders', JSON.stringify(nextOrders.slice(0, 50)));
+        sessionStore.setItem('pideya_orders', JSON.stringify(nextOrders.slice(0, 50)));
       }
     };
 
@@ -763,7 +763,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const handleStorageSync = (event: StorageEvent) => {
       if (!event.key || event.storageArea !== window.sessionStorage) return;
 
-      if (event.key === 'pidetietar_orders') {
+      if (event.key === 'pideya_orders') {
         const shared = event.newValue ? JSON.parse(event.newValue) : [];
         if (Array.isArray(shared) && shared.length) {
           // Otra pestaña guarda un extracto: se aplican sus pedidos uno a uno
@@ -776,7 +776,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           );
         }
       }
-      if (event.key === 'pidetietar_cart') {
+      if (event.key === 'pideya_cart') {
         setCart(event.newValue ? JSON.parse(event.newValue) : null);
       }
     };
@@ -787,21 +787,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Cart
   const [cart, setCart] = useState<Cart | null>(() => {
-    const saved = sessionStore.getItem('pidetietar_cart');
+    const saved = sessionStore.getItem('pideya_cart');
     return saved ? JSON.parse(saved) : null;
   });
 
   useEffect(() => {
     if (cart) {
-      sessionStore.setItem('pidetietar_cart', JSON.stringify(cart));
+      sessionStore.setItem('pideya_cart', JSON.stringify(cart));
     } else {
-      sessionStore.removeItem('pidetietar_cart');
+      sessionStore.removeItem('pideya_cart');
     }
   }, [cart]);
 
   // Orders
   const [orders, setOrders] = useState<Order[]>(() => {
-    const saved = sessionStore.getItem('pidetietar_orders');
+    const saved = sessionStore.getItem('pideya_orders');
     if (saved) return JSON.parse(saved);
     return [];
   });
@@ -816,12 +816,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // extracto acotado, para no serializar todo el histórico en cada refresco.
   useEffect(() => {
     if (!getSessionToken()) {
-      sessionStore.removeItem('pidetietar_orders');
+      sessionStore.removeItem('pideya_orders');
       return;
     }
     const timeout = window.setTimeout(() => {
       try {
-        sessionStore.setItem('pidetietar_orders', JSON.stringify(orders.slice(0, 50)));
+        sessionStore.setItem('pideya_orders', JSON.stringify(orders.slice(0, 50)));
       } catch {
         // Sin espacio o sin sessionStorage: la app sigue funcionando.
       }
@@ -835,8 +835,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!sessionChecked || currentUser) return;
     setOrders([]);
     setCart(null);
-    sessionStore.removeItem('pidetietar_orders');
-    sessionStore.removeItem('pidetietar_cart');
+    sessionStore.removeItem('pideya_orders');
+    sessionStore.removeItem('pideya_cart');
   }, [sessionChecked, currentUser]);
 
   // Sincronización periódica de pedidos: el cliente, el negocio y el
@@ -994,8 +994,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setOrders([]);
     setOrderSummary(null);
     setCart(null);
-    sessionStore.removeItem('pidetietar_orders');
-    sessionStore.removeItem('pidetietar_cart');
+    sessionStore.removeItem('pideya_orders');
+    sessionStore.removeItem('pideya_cart');
     showNotification('Has cerrado la sesión.', 'info');
     try {
       const result = await reportRequest as { report?: { sent: boolean; message: string } };
@@ -1088,7 +1088,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       currentUserRef.current = null;
       setCurrentUser(null);
       setOrders([]);
-      sessionStore.removeItem('pidetietar_orders');
+      sessionStore.removeItem('pideya_orders');
       setCart(null);
       showNotification('Tu sesión ha caducado. Vuelve a iniciar sesión para continuar.', 'error');
     });
@@ -2312,7 +2312,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // Gmail notification dispatch
     const emailBody = `
       <div style="font-family: Arial, sans-serif; padding: 20px; color: #1A0600; max-width: 600px; border: 1px solid #eaeaea; border-radius: 8px;">
-        <h2 style="color: #FF4E00;">¡Gracias por tu pedido en PideTiétar!</h2>
+        <h2 style="color: #FF4E00;">¡Gracias por tu pedido en PideYa!</h2>
         <p>Número de pedido: <strong>${newOrder.orderNumber}</strong></p>
         <p>Establecimiento: <strong>${newOrder.businessName}</strong></p>
         <p>PIN de Entrega seguro para el repartidor: <strong style="font-size: 20px; color: #A32300; background: #fff1e8; padding: 4px 10px; border-radius: 4px;">${newOrder.deliveryPin}</strong></p>
@@ -2324,7 +2324,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     sendEmailViaGmail({
       recipientEmail: newOrder.customerEmail,
-      subject: `Confirmación de pedido ${newOrder.orderNumber} - PideTiétar`,
+      subject: `Confirmación de pedido ${newOrder.orderNumber} - PideYa`,
       bodyText: `Tu pedido ${newOrder.orderNumber} ha sido recibido por ${newOrder.businessName}. Tu PIN de entrega es ${newOrder.deliveryPin}`,
       htmlContent: emailBody
     }).catch(console.error);

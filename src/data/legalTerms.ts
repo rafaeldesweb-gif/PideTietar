@@ -1,6 +1,6 @@
 export const TERMS_VERSION = 'v1';
 export const TERMS_LAST_UPDATED = '2 de noviembre de 2026';
-export const TERMS_ACCEPTED_MESSAGE = 'pidetietar-terms-accepted';
+export const TERMS_ACCEPTED_MESSAGE = 'pideya-terms-accepted';
 
 /*─────────────────────────────────────────────────────────────────────────────
   Anclas de los documentos legales. Cada tipo de usuario acepta los términos

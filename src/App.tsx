@@ -73,7 +73,7 @@ const isTermsHash = (hash: string): boolean =>
 const isContactHash = (hash: string): boolean => hash === '#contacto';
 
 /**
- * Rutas de PideTiétar Play: hub (`#juegos`), ficha (`#juego/<id>`) y partida
+ * Rutas de PideYa Play: hub (`#juegos`), ficha (`#juego/<id>`) y partida
  * (`#jugar/<id>`). Así el atrás del navegador retrocede un solo paso.
  */
 type PlayLocation =
@@ -104,7 +104,7 @@ const readInitialView = (): string => {
   return 'home';
 };
 
-// Profundidad de PideTiétar Play: portada/hub 0, ficha 1, partida 2. Al bajar
+// Profundidad de PideYa Play: portada/hub 0, ficha 1, partida 2. Al bajar
 // un nivel se apila una entrada de historial; al subir se sustituye la actual.
 const playDepth = (
   view: string,
@@ -206,7 +206,7 @@ export default function App() {
         setCurrentView('juegos');
         return;
       }
-      // URL sin ruta de juegos: sale de PideTiétar Play, pero no toca los
+      // URL sin ruta de juegos: sale de PideYa Play, pero no toca los
       // paneles ni el resto de vistas.
       setActiveGameId(null);
       setSelectedGameId(null);
@@ -261,7 +261,7 @@ export default function App() {
     setCurrentView('home');
   }, [sessionChecked, currentUser, currentView]);
 
-  // La ruta de PideTiétar Play vive en la URL para poder compartirla y para
+  // La ruta de PideYa Play vive en la URL para poder compartirla y para
   // sobrevivir a una recarga. Al bajar un nivel (ficha, partida) se apila una
   // entrada; al subir se sustituye la actual, de modo que «Volver» y el atrás
   // del navegador retroceden siempre un solo paso sin acumular historial.
@@ -285,7 +285,7 @@ export default function App() {
     if (!desired && !parsePlayHash(currentHash)) return;
 
     const url = desired || window.location.pathname + window.location.search;
-    const state = { pidetietarPlay: desired || null, pidetietarFrom: currentHash };
+    const state = { pideyaPlay: desired || null, pideyaFrom: currentHash };
     if (nextDepth > previousDepth) {
       window.history.pushState(state, '', url);
     } else {
@@ -297,8 +297,8 @@ export default function App() {
   // atrás recupera la entrada anterior (la ficha) sin apilar una copia. En un
   // enlace abierto directamente no hay entrada previa y se usa el fallback.
   const goBackInPlayHistory = (): boolean => {
-    const state = window.history.state as { pidetietarPlay?: string | null } | null;
-    if (!state || state.pidetietarPlay === undefined) return false;
+    const state = window.history.state as { pideyaPlay?: string | null } | null;
+    if (!state || state.pideyaPlay === undefined) return false;
     window.history.back();
     return true;
   };
@@ -328,7 +328,7 @@ export default function App() {
       <Header
         setCurrentView={(view) => {
           setSelectedBusiness(null);
-          // Cualquier destino del menú sale de PideTiétar Play (ficha/partida).
+          // Cualquier destino del menú sale de PideYa Play (ficha/partida).
           setSelectedGameId(null);
           setActiveGameId(null);
           setCurrentView(view);
@@ -382,7 +382,7 @@ export default function App() {
             {currentView === 'home' && (
               <>
                 <SeoHead
-                  title="PideTiétar"
+                  title="PideYa - Todo el valle a tu puerta"
                   description="Plataforma de delivery y comercio local en el Valle del Tiétar con gestión de pedidos, negocios, repartidores, pagos y sincronización."
                   type="website"
                 />
@@ -425,7 +425,7 @@ export default function App() {
               <>
                 <SeoHead
                   title="Mis pedidos"
-                  description="Historial y estado de tus pedidos en PideTiétar."
+                  description="Historial y estado de tus pedidos en PideYa."
                   type="website"
                 />
                 <OrdersView />
@@ -436,7 +436,7 @@ export default function App() {
               <>
                 <SeoHead
                   title="Panel de negocio"
-                  description="Gestiona tu comercio, carta y pedidos desde el panel de negocio de PideTiétar."
+                  description="Gestiona tu comercio, carta y pedidos desde el panel de negocio de PideYa."
                   type="website"
                 />
                 {canAccessBusinessDashboard ? (
@@ -453,7 +453,7 @@ export default function App() {
               <>
                 <SeoHead
                   title="Panel de repartidor"
-                  description="Gestiona tus entregas y disponibilidad desde el panel de repartidor de PideTiétar."
+                  description="Gestiona tus entregas y disponibilidad desde el panel de repartidor de PideYa."
                   type="website"
                 />
                 {canAccessCourierDashboard ? (
@@ -470,7 +470,7 @@ export default function App() {
               <>
                 <SeoHead
                   title="Superadministración"
-                  description="Panel de superadministración de PideTiétar: gestión de comercios, repartidores y categorías."
+                  description="Panel de superadministración de PideYa: gestión de comercios, repartidores y categorías."
                   type="website"
                 />
                 {canAccessAdminDashboard ? (
@@ -519,7 +519,7 @@ export default function App() {
                 gameId={activeGameId}
                 onClose={() => {
                   // Un paso atrás: recupera la ficha del juego desde la que se
-                  // jugó en lugar de saltar a la portada de PideTiétar Play.
+                  // jugó en lugar de saltar a la portada de PideYa Play.
                   if (goBackInPlayHistory()) return;
                   setSelectedGameId(activeGameId);
                   setActiveGameId(null);
@@ -532,7 +532,7 @@ export default function App() {
         </Suspense>
       </main>
 
-      {/* Fila de portadas de juegos de PideTietar Play: visible en portada y en la vista de juegos sin partida activa */}
+      {/* Fila de portadas de juegos de PideYa Play: visible en portada y en la vista de juegos sin partida activa */}
       <Suspense fallback={null}>
       {!isLoading && !pageError && (currentView !== 'juegos' || !selectedGameId) && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
@@ -603,7 +603,7 @@ export default function App() {
           <div className="flex w-full flex-col items-center justify-between gap-4 lg:flex-row">
             <div className="flex items-center space-x-2 flex-wrap sm:flex-nowrap lg:flex-nowrap">
               <ProjectLogo variant="badge" className="h-6 sm:h-8 w-auto max-w-[90px] sm:max-w-[150px]" />
-              <span className="font-bold text-stone-800 dark:text-stone-200 text-sm sm:text-base">PideTiétar</span>
+              <span className="font-bold text-stone-800 dark:text-stone-200 text-sm sm:text-base">PideYa</span>
               <span className="hidden sm:inline text-stone-600 dark:text-stone-400 text-[10px] sm:text-xs">
                 • Valle del Tiétar (Ávila)
               </span>

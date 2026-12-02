@@ -10,7 +10,7 @@ interface ProjectLogoProps {
 export const ProjectLogo: React.FC<ProjectLogoProps> = ({
   variant = 'full',
   className = '',
-  alt = 'PideTiétar'
+  alt = 'PideYa'
 }) => {
   if (variant === 'split') {
     return (

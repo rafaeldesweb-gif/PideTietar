@@ -20,8 +20,8 @@ interface ClassicPuzzleGameProps {
   onClose?: () => void;
 }
 
-const COMPLETED_KEY = 'pidetietar-game-classic-puzzle-completed-v1';
-const SCORE_KEY = 'pidetietar-game-classic-puzzle-best-v1';
+const COMPLETED_KEY = 'pideya-game-classic-puzzle-completed-v1';
+const SCORE_KEY = 'pideya-game-classic-puzzle-best-v1';
 
 /** Tres fichas o más movidas no cuentan como victoria. */
 const createSolvedBoard = (grid: number): number[] =>
@@ -99,7 +99,7 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
 
   const { bestScore, saving, saveScore } = useGameScore('classic-puzzle', SCORE_KEY);
 
-  // Escape cierra el juego, igual que el resto de PideTiétar Play.
+  // Escape cierra el juego, igual que el resto de PideYa Play.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose?.();
@@ -207,11 +207,11 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
   const progress = started ? Math.round((placedPieces / totalPieces) * 100) : 0;
 
   return (
-    <section className="pidetietar-classic-puzzle" aria-label="Juego Classic Puzzle">
-      <div className="pidetietar-classic-puzzle__shell">
-        <header className="pidetietar-classic-puzzle__header">
+    <section className="pideya-classic-puzzle" aria-label="Juego Classic Puzzle">
+      <div className="pideya-classic-puzzle__shell">
+        <header className="pideya-classic-puzzle__header">
           <div>
-            <span>PideTiétar Play</span>
+            <span>PideYa Play</span>
             <h2>Classic Puzzle</h2>
             <p>Doce dibujos para niños, del más sencillo al más detallado.</p>
           </div>
@@ -221,7 +221,7 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
         </header>
 
         {/* Selector de niveles: se abre uno nuevo al completar el dibujo anterior. */}
-        <nav className="pidetietar-classic-puzzle__levels" aria-label="Niveles">
+        <nav className="pideya-classic-puzzle__levels" aria-label="Niveles">
           {CLASSIC_PUZZLE_LEVELS.map((item, index) => {
             const isActive = index === levelIndex;
             const isDone = completed.includes(item.id);
@@ -231,7 +231,7 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
                 key={item.id}
                 type="button"
                 disabled={isLocked}
-                className={`pidetietar-classic-puzzle__level${isActive ? ' is-active' : ''}${
+                className={`pideya-classic-puzzle__level${isActive ? ' is-active' : ''}${
                   isLocked ? ' is-locked' : ''
                 }`}
                 aria-current={isActive ? 'true' : undefined}
@@ -242,14 +242,14 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
                 onClick={() => selectLevel(index)}
               >
                 <img src={item.thumbnail} alt="" width={64} height={64} loading="lazy" />
-                <span className="pidetietar-classic-puzzle__level-number">{item.id}</span>
+                <span className="pideya-classic-puzzle__level-number">{item.id}</span>
                 {isDone && (
-                  <span className="pidetietar-classic-puzzle__level-done" aria-hidden="true">
+                  <span className="pideya-classic-puzzle__level-done" aria-hidden="true">
                     <Check />
                   </span>
                 )}
                 {isLocked && (
-                  <span className="pidetietar-classic-puzzle__level-lock" aria-hidden="true">
+                  <span className="pideya-classic-puzzle__level-lock" aria-hidden="true">
                     <Lock />
                   </span>
                 )}
@@ -257,14 +257,14 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
             );
           })}
         </nav>
-        <p className="pidetietar-classic-puzzle__levels-hint">
+        <p className="pideya-classic-puzzle__levels-hint">
           Completa un dibujo para desbloquear el siguiente.
         </p>
 
-        <div className="pidetietar-classic-puzzle__stage">
-          <div className="pidetietar-classic-puzzle__board-wrap">
+        <div className="pideya-classic-puzzle__stage">
+          <div className="pideya-classic-puzzle__board-wrap">
             <div
-              className={`pidetietar-classic-puzzle__board${finished ? ' is-solved' : ''}`}
+              className={`pideya-classic-puzzle__board${finished ? ' is-solved' : ''}`}
               style={{ '--grid': level.grid } as React.CSSProperties}
             >
               {(started ? tiles : solvedPreview).map((tile, index) => {
@@ -272,7 +272,7 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
                   return (
                     <span
                       key={`empty-${index}`}
-                      className="pidetietar-classic-puzzle__tile is-empty"
+                      className="pideya-classic-puzzle__tile is-empty"
                       aria-hidden="true"
                     />
                   );
@@ -283,7 +283,7 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
                   <button
                     key={`${tile}-${index}`}
                     type="button"
-                    className={`pidetietar-classic-puzzle__tile${
+                    className={`pideya-classic-puzzle__tile${
                       isSolvedPosition && finished ? ' is-placed' : ''
                     }`}
                     style={tileBackground(tile)}
@@ -301,7 +301,7 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
             {!started && (
               <button
                 type="button"
-                className="pidetietar-classic-puzzle__board-start"
+                className="pideya-classic-puzzle__board-start"
                 onClick={() => startLevel(level)}
               >
                 <Play /> Empezar
@@ -309,19 +309,19 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
             )}
           </div>
 
-          <aside className="pidetietar-classic-puzzle__panel">
-            <div className="pidetietar-classic-puzzle__panel-head">
-              <span className="pidetietar-classic-puzzle__badge">Nivel {level.id} de 12</span>
+          <aside className="pideya-classic-puzzle__panel">
+            <div className="pideya-classic-puzzle__panel-head">
+              <span className="pideya-classic-puzzle__badge">Nivel {level.id} de 12</span>
               <h3>{level.name}</h3>
             </div>
 
             <img
-              className="pidetietar-classic-puzzle__preview"
+              className="pideya-classic-puzzle__preview"
               src={level.thumbnail}
               alt={`Dibujo del nivel ${level.id}: ${level.name}`}
             />
 
-            <div className="pidetietar-classic-puzzle__stats">
+            <div className="pideya-classic-puzzle__stats">
               <span>
                 <Timer /> {formatTime(seconds)}
               </span>
@@ -334,7 +334,7 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
             </div>
 
             {started && (
-              <div className="pidetietar-classic-puzzle__progress" aria-hidden="true">
+              <div className="pideya-classic-puzzle__progress" aria-hidden="true">
                 <span style={{ width: `${progress}%` }} />
               </div>
             )}
@@ -342,7 +342,7 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
             {!started && (
               <button
                 type="button"
-                className="pidetietar-classic-puzzle__primary"
+                className="pideya-classic-puzzle__primary"
                 onClick={() => startLevel(level)}
               >
                 <Play /> Empezar
@@ -350,7 +350,7 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
             )}
 
             {started && !finished && (
-              <div className="pidetietar-classic-puzzle__actions">
+              <div className="pideya-classic-puzzle__actions">
                 <button type="button" onClick={() => startLevel(level)}>
                   <RotateCcw /> Reiniciar
                 </button>
@@ -358,23 +358,23 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
             )}
 
             {finished && (
-              <div className="pidetietar-classic-puzzle__success">
+              <div className="pideya-classic-puzzle__success">
                 <b>¡Dibujo completado!</b>
                 <small>
                   {moves} movimientos · {formatTime(seconds)} · Puntuación {score}
                   {saving ? ' · Guardando…' : ''}
                 </small>
-                <div className="pidetietar-classic-puzzle__actions">
+                <div className="pideya-classic-puzzle__actions">
                   {levelIndex < CLASSIC_PUZZLE_LEVELS.length - 1 ? (
                     <button
                       type="button"
-                      className="pidetietar-classic-puzzle__primary"
+                      className="pideya-classic-puzzle__primary"
                       onClick={goToNextLevel}
                     >
                       Siguiente nivel <ChevronRight />
                     </button>
                   ) : (
-                    <p className="pidetietar-classic-puzzle__finale">
+                    <p className="pideya-classic-puzzle__finale">
                       ¡Has terminado los doce dibujos!
                     </p>
                   )}
@@ -386,7 +386,7 @@ export default function ClassicPuzzleGame({ onClose }: ClassicPuzzleGameProps) {
             )}
 
             {!finished && (
-              <small className="pidetietar-classic-puzzle__hint">
+              <small className="pideya-classic-puzzle__hint">
                 {started
                   ? 'Toca una ficha pegada al hueco para deslizarla.'
                   : 'Pulsa Empezar para desordenar el dibujo y recomponerlo.'}

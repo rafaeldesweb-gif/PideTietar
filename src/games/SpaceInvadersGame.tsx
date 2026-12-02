@@ -732,7 +732,7 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [tamanio, setTamanio] = useState<{ w: number; h: number } | null>(null);
   const [screen, setScreen] = useState<Screen>('start');
-  const { bestScore, saving, saveScore } = useGameScore('space-invaders', 'pidetietar-game-space-invaders-best-v1');
+  const { bestScore, saving, saveScore } = useGameScore('space-invaders', 'pideya-game-space-invaders-best-v1');
 
   useEffect(() => { screenRef.current = screen; }, [screen]);
 
@@ -1034,21 +1034,21 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
   };
 
   return (
-    <section className="pidetietar-space-invaders" aria-label="Juego Space Invaders" ref={sectionRef}>
-      <div className="pidetietar-space-invaders__stage">
+    <section className="pideya-space-invaders" aria-label="Juego Space Invaders" ref={sectionRef}>
+      <div className="pideya-space-invaders__stage">
         <canvas
           ref={canvasRef}
           width={WIDTH}
           height={HEIGHT}
-          className="pidetietar-space-invaders__canvas"
+          className="pideya-space-invaders__canvas"
           style={tamanio ? { width: `${tamanio.w}px`, height: `${tamanio.h}px` } : undefined}
         />
         {screen === 'playing' && (
           <>
-            <div className="pidetietar-space-invaders__pad" role="group" aria-label="Mover la nave">
+            <div className="pideya-space-invaders__pad" role="group" aria-label="Mover la nave">
               <button
                 type="button"
-                className="pidetietar-space-invaders__control"
+                className="pideya-space-invaders__control"
                 aria-label="Mover a la izquierda"
                 onPointerDown={pressControl('left')}
                 onPointerUp={releaseControl('left')}
@@ -1059,7 +1059,7 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
               </button>
               <button
                 type="button"
-                className="pidetietar-space-invaders__control"
+                className="pideya-space-invaders__control"
                 aria-label="Mover a la derecha"
                 onPointerDown={pressControl('right')}
                 onPointerUp={releaseControl('right')}
@@ -1071,7 +1071,7 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
             </div>
             <button
               type="button"
-              className="pidetietar-space-invaders__fire"
+              className="pideya-space-invaders__fire"
               aria-label="Disparar"
               onPointerDown={pressControl('fire')}
               onPointerUp={releaseControl('fire')}
@@ -1083,8 +1083,8 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
           </>
         )}
         {screen === 'start' && (
-          <div className="pidetietar-space-invaders__panel">
-            <span>PideTiétar Play</span>
+          <div className="pideya-space-invaders__panel">
+            <span>PideYa Play</span>
             <h2>Space Invaders</h2>
             <p>Supera los 5 niveles, esquiva las naves kamikaze y derríbalas para ganar bonos.</p>
             <button type="button" onClick={startGame}><Play /> Empezar</button>
@@ -1092,7 +1092,7 @@ export default function SpaceInvadersGame({ onClose }: SpaceInvadersGameProps) {
           </div>
         )}
         {(screen === 'over' || screen === 'won') && (
-          <div className="pidetietar-space-invaders__panel">
+          <div className="pideya-space-invaders__panel">
             <span>{screen === 'won' ? '¡Misión cumplida!' : 'Fin de la partida'}</span>
             <h2>{screen === 'won' ? '¡Victoria espacial!' : '¡Nave alcanzada!'}</h2>
             <p>

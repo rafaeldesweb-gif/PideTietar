@@ -1,5 +1,5 @@
 /**
- * Registro central de juegos de "PideTietar Play".
+ * Registro central de juegos de "PideYa Play".
  *
  * Cada juego disponible en la sección de juegos se declara aquí con su
  * identificador, nombre visible, descripción, portada (imagen de inicio),
@@ -36,7 +36,7 @@ export interface GameEntry {
 }
 
 /**
- * Catálogo de juegos de PideTietar Play.
+ * Catálogo de juegos de PideYa Play.
  */
 export const GAMES_REGISTRY: GameEntry[] = [
   {

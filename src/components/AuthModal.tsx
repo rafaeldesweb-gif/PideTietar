@@ -950,7 +950,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                       >
                         Política de privacidad
                       </a>{' '}
-                      de PideTiétar.
+                      de PideYa.
                     </span>
                   </label>
                 )}

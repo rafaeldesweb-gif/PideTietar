@@ -16,7 +16,7 @@ import { GameErrorBoundary } from './GameErrorBoundary';
 interface GamePlayerProps {
   /** Identificador del juego a renderizar. */
   gameId: string;
-  /** Un paso atrás: vuelve a la ficha del juego en PideTiétar Play. */
+  /** Un paso atrás: vuelve a la ficha del juego en PideYa Play. */
   onClose: () => void;
 }
 

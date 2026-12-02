@@ -993,7 +993,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateToBusi
           <div className="flex items-center space-x-2">
             <ShieldCheck className="w-5 h-5 text-blue-600" />
             <h1 className="text-xl font-bold font-serif text-stone-900 dark:text-stone-100">
-              Superadministración PideTiétar
+              Superadministración PideYa
             </h1>
           </div>
           <p className="text-xs text-stone-500 mt-1">
@@ -1020,7 +1020,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateToBusi
           </div>
 
           <div className="bg-white dark:bg-stone-900 p-5 rounded-2xl border border-stone-200 dark:border-stone-800">
-            <div className="text-xs font-semibold text-stone-400">Ingresos Plataforma PideTiétar</div>
+            <div className="text-xs font-semibold text-stone-400">Ingresos Plataforma PideYa</div>
             <div className="text-2xl font-bold font-serif text-[#FF4E00] mt-1">
               {(totalPlatformCommissionsCents / 100).toFixed(2)}€
             </div>
@@ -1419,7 +1419,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigateToBusi
                 >
                   términos y condiciones para repartidores
                 </a>{' '}
-                de PideTiétar.
+                de PideYa.
                 <FieldError message={courierFormErrors.termsAccepted} />
               </span>
             </label>

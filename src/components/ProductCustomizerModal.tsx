@@ -122,7 +122,7 @@ const ProductCustomizerContent: React.FC<ProductCustomizerContentProps> = ({
                 <span>¿Deseas vaciar tu cesta actual?</span>
               </div>
               <p className="text-xs text-amber-700 dark:text-amber-400">
-                Tu cesta contiene productos de otro comercio. En PideTiétar, cada pedido pertenece a un único local para garantizar el reparto directo.
+                Tu cesta contiene productos de otro comercio. En PideYa, cada pedido pertenece a un único local para garantizar el reparto directo.
               </p>
               <div className="flex gap-2 pt-1">
                 <button

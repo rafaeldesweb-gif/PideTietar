@@ -1376,7 +1376,7 @@ function drawMoto() {
   ctx.lineWidth = Math.max(2, w * 0.035);
   ctx.stroke();
 
-  // Caja/bolsa amarilla de reparto con sello PideTiétar.
+  // Caja/bolsa amarilla de reparto con sello PideYa.
   const bagY = -h * 0.47;
   const bagGrad = ctx.createLinearGradient(0, bagY - h * 0.18, 0, bagY + h * 0.2);
   bagGrad.addColorStop(0, "#ffe04b");
@@ -1416,7 +1416,7 @@ function drawMoto() {
   ctx.font = `900 ${Math.max(7, w * 0.1)}px system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("PideTiétar", 0, bagY + h * 0.14);
+  ctx.fillText("PideYa", 0, bagY + h * 0.14);
 
   // Casco naranja con reflejo blanco.
   ctx.fillStyle = "#ff4a13";
@@ -1618,7 +1618,7 @@ function drawDelivery(obj: GameObject) {
   ctx.font = `900 ${Math.max(7, w * 0.17)}px system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("PideTiétar", 0, h * 0.3);
+  ctx.fillText("PideYa", 0, h * 0.3);
 
   // Brillo.
   ctx.fillStyle = "rgba(255, 255, 255, 0.35)";

@@ -1,5 +1,5 @@
 /**
- * Constantes del minijuego "Reparto Express" de PideTiétar.
+ * Constantes del minijuego "Reparto Express" de PideYa.
  * Paleta y valores inspirados en la referencia arcade brillante:
  * azul profundo, cian neón, púrpura, naranja y amarillo dorado.
  */
@@ -143,10 +143,10 @@ export const SPAWN_INTERVALS_MS = {
 
 // Claves de sesión (modo invitado). El récord no se guarda en localStorage:
 // AGENTS.md reserva ese almacén para preferencias, no para datos personales.
-export const LOCAL_RECORD_KEY = "pidetietar_reparto_express_record";
-export const LOCAL_LEVEL_KEY = "pidetietar_reparto_express_level";
-export const LEGACY_RECORD_KEY = "pidetietar_reparto_express_record";
-export const LEGACY_LEVEL_KEY = "pidetietar_reparto_express_level";
+export const LOCAL_RECORD_KEY = "pideya_reparto_express_record";
+export const LOCAL_LEVEL_KEY = "pideya_reparto_express_level";
+export const LEGACY_RECORD_KEY = "pideya_reparto_express_record";
+export const LEGACY_LEVEL_KEY = "pideya_reparto_express_level";
 
 // Máximo de partículas activas.
 export const MAX_PARTICLES = 40;

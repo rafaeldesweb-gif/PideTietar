@@ -101,7 +101,7 @@ export default function RompecabezasGame({ onScoreSubmit }: RompecabezasGameProp
 
   // Guarda la preferencia de tema de la sesión. No se toca la clase `dark`
   // del documento: el tema del juego se resuelve con clases propias para no
-  // alterar el resto de PideTietar.
+  // alterar el resto de PideYa.
   useEffect(() => {
     sessionStore.setItem('valletietar_theme', isDark ? 'dark' : 'light');
   }, [isDark]);
@@ -231,7 +231,7 @@ export default function RompecabezasGame({ onScoreSubmit }: RompecabezasGameProp
       setCelebrating(true);
     }
 
-    // Guarda la puntuación en el ranking de PideTietar Play.
+    // Guarda la puntuación en el ranking de PideYa Play.
     onScoreSubmit?.(score, activePuzzle.level);
   };
 

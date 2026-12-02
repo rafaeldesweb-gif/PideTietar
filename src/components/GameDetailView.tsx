@@ -1,5 +1,5 @@
 /**
- * GameDetailView – vista de detalle de un juego de PideTietar Play.
+ * GameDetailView – vista de detalle de un juego de PideYa Play.
  *
  * Se muestra como una tarjeta superpuesta con la portada del juego a la
  * izquierda y la lista de mejores jugadores a la derecha. En móvil se
@@ -131,7 +131,7 @@ export const GameDetailView: React.FC<GameDetailViewProps> = ({
           {/* La cabecera de todas las fichas lleva la marca de la sección. */}
           <div className="flex items-center gap-1">
             <Gamepad2 className="w-3 h-3 text-[#ffd400]" />
-            <h1 className="text-xs font-bold text-white">PideTiétar - Play</h1>
+            <h1 className="text-xs font-bold text-white">PideYa - Play</h1>
           </div>
           <div className="w-4" />
         </header>

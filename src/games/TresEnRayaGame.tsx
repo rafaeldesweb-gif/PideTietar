@@ -36,7 +36,7 @@ const chooseCpuMove = (board: Array<Mark | ''>): number => {
  */
 const NeonMark: React.FC<{ mark: Mark }> = ({ mark }) => {
   const esX = mark === 'X';
-  const clase = `pidetietar-tres-en-raya__mark ${esX ? 'mk-x' : 'mk-o'}`;
+  const clase = `pideya-tres-en-raya__mark ${esX ? 'mk-x' : 'mk-o'}`;
   const trazoX = 'M21 21 L79 79 M79 21 L21 79';
   return (
     <svg className={clase} viewBox="0 0 100 100" role="presentation" aria-hidden="true" focusable="false">
@@ -64,7 +64,7 @@ export default function TresEnRayaGame({ onClose }: TresEnRayaGameProps) {
   const [result, setResult] = useState<Result>(null);
   const [scores, setScores] = useState({ X: 0, O: 0, draws: 0 });
   const cpuTimer = useRef<number | null>(null);
-  const { bestScore, saving, saveScore } = useGameScore('tres-en-raya', 'pidetietar-game-tres-en-raya-best-v1');
+  const { bestScore, saving, saveScore } = useGameScore('tres-en-raya', 'pideya-game-tres-en-raya-best-v1');
 
   const title = useMemo(() => {
     if (result === 'draw') return 'Empate';
@@ -111,35 +111,35 @@ export default function TresEnRayaGame({ onClose }: TresEnRayaGameProps) {
   const score = scores.X * 3 + scores.O * 3 + scores.draws;
 
   return (
-    <section className="pidetietar-tres-en-raya" aria-label="Juego Tres en raya">
+    <section className="pideya-tres-en-raya" aria-label="Juego Tres en raya">
       {!mode ? (
-        <div className="pidetietar-tres-en-raya__panel">
-          <span className="pidetietar-tres-en-raya__eyebrow">PideTiétar Play</span>
+        <div className="pideya-tres-en-raya__panel">
+          <span className="pideya-tres-en-raya__eyebrow">PideYa Play</span>
           <h2>Tres en raya</h2>
           <p>Elige una modalidad y consigue tres símbolos en línea.</p>
-          <div className="pidetietar-tres-en-raya__actions">
+          <div className="pideya-tres-en-raya__actions">
             <button type="button" onClick={() => startMatch('pvp')}><UsersRound /> Dos jugadores</button>
             <button type="button" onClick={() => startMatch('cpu')}><UserRound /> Contra la máquina</button>
           </div>
           <small>Récord de sesión: {bestScore} puntos</small>
         </div>
       ) : (
-        <div className="pidetietar-tres-en-raya__game">
-          <div className="pidetietar-tres-en-raya__topline">
-            <div><span className="pidetietar-tres-en-raya__eyebrow">{mode === 'cpu' ? 'Jugador contra CPU' : 'Dos jugadores'}</span><h2>{title}</h2></div>
-            <button type="button" className="pidetietar-tres-en-raya__icon-button" onClick={onClose} aria-label="Salir"><X /></button>
+        <div className="pideya-tres-en-raya__game">
+          <div className="pideya-tres-en-raya__topline">
+            <div><span className="pideya-tres-en-raya__eyebrow">{mode === 'cpu' ? 'Jugador contra CPU' : 'Dos jugadores'}</span><h2>{title}</h2></div>
+            <button type="button" className="pideya-tres-en-raya__icon-button" onClick={onClose} aria-label="Salir"><X /></button>
           </div>
-          <div className="pidetietar-tres-en-raya__score"><span>X: {scores.X}</span><span>O: {scores.O}</span><span>Empates: {scores.draws}</span></div>
-          <div className="pidetietar-tres-en-raya__board" role="grid" aria-label="Tablero de Tres en raya">
+          <div className="pideya-tres-en-raya__score"><span>X: {scores.X}</span><span>O: {scores.O}</span><span>Empates: {scores.draws}</span></div>
+          <div className="pideya-tres-en-raya__board" role="grid" aria-label="Tablero de Tres en raya">
             {board.map((mark, index) => (
-              <button key={index} type="button" role="gridcell" aria-label={mark ? `Casilla ${index + 1}: ${mark}` : `Casilla ${index + 1}: vacía`} className={`pidetietar-tres-en-raya__cell ${mark ? `is-${mark.toLowerCase()}` : ''}`} onClick={() => playMove(index, turn)} disabled={Boolean(mark) || Boolean(result) || (mode === 'cpu' && turn === 'O')}>
+              <button key={index} type="button" role="gridcell" aria-label={mark ? `Casilla ${index + 1}: ${mark}` : `Casilla ${index + 1}: vacía`} className={`pideya-tres-en-raya__cell ${mark ? `is-${mark.toLowerCase()}` : ''}`} onClick={() => playMove(index, turn)} disabled={Boolean(mark) || Boolean(result) || (mode === 'cpu' && turn === 'O')}>
                 {mark ? <NeonMark mark={mark} /> : null}
               </button>
             ))}
           </div>
-          <p className="pidetietar-tres-en-raya__hint">Puntuación de la partida: {score}{saving ? ' · Guardando…' : ''}</p>
-          {result && <button type="button" className="pidetietar-tres-en-raya__primary" onClick={newRound}><RotateCcw /> Siguiente ronda</button>}
-          <button type="button" className="pidetietar-tres-en-raya__secondary" onClick={() => setMode(null)}>Cambiar modalidad</button>
+          <p className="pideya-tres-en-raya__hint">Puntuación de la partida: {score}{saving ? ' · Guardando…' : ''}</p>
+          {result && <button type="button" className="pideya-tres-en-raya__primary" onClick={newRound}><RotateCcw /> Siguiente ronda</button>}
+          <button type="button" className="pideya-tres-en-raya__secondary" onClick={() => setMode(null)}>Cambiar modalidad</button>
         </div>
       )}
     </section>

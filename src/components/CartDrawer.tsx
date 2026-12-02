@@ -439,7 +439,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, onOrder
                       <span>{(ledger.businessPayoutCents / 100).toFixed(2)}€</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Comisión de plataforma PideTiétar:</span>
+                      <span>Comisión de plataforma PideYa:</span>
                       <span>{(ledger.totalPlatformCommissionCents / 100).toFixed(2)}€</span>
                     </div>
                   </div>

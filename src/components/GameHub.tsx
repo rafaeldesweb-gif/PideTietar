@@ -1,5 +1,5 @@
 /**
- * GameHub – catálogo de juegos de "PideTietar Play".
+ * GameHub – catálogo de juegos de "PideYa Play".
  *
  * Renderiza una tarjeta por juego registrado en GAMES_REGISTRY, cada una con su
  * ícono, nombre, categoría y un botón "Jugar". Si el usuario no tiene sesión,
@@ -78,7 +78,7 @@ export const GameHub: React.FC<GameHubProps> = ({
   return (
     <section className="game-hub mb-8">
       <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100 mb-6">
-        PideTietar Play
+        PideYa Play
       </h2>
       <p className="text-sm text-stone-500 dark:text-stone-400 mb-6 max-w-md">
         Elige un juego y pon a prueba tus reflejos mientras esperas tu pedido en

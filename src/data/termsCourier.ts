@@ -7,7 +7,7 @@ export const TERMS_COURIER_CONTENT = `
 
 <h2 id="terminos-repartidores">1. Objeto y aceptación</h2>
 <p>
-Estos Términos y Condiciones regulan el uso de la aplicación <strong>PideTiétar</strong> por parte de las personas que actúan como repartidores (el «Repartidor»), ya sea como repartidor de plataforma o como repartidor asociado a uno o varios negocios adheridos.</p>
+Estos Términos y Condiciones regulan el uso de la aplicación <strong>PideYa</strong> por parte de las personas que actúan como repartidores (el «Repartidor»), ya sea como repartidor de plataforma o como repartidor asociado a uno o varios negocios adheridos.</p>
 <p>
 El perfil de repartidor permite recibir y gestionar oportunidades de entrega asignadas por un negocio o por la plataforma. La aplicación no garantiza un número mínimo de servicios, ingresos, horarios, zonas, exclusividad ni continuidad.</p>
 
@@ -15,7 +15,7 @@ El perfil de repartidor permite recibir y gestionar oportunidades de entrega asi
 <p>
 Para registrarse como repartidor es necesario proporcionar nombre completo, correo electrónico, teléfono, dirección, DNI/NIE y contraseña. También se solicita una cuenta bancaria (IBAN) para las liquidaciones de los servicios realizados.</p>
 <p>
-El repartidor debe ser confirmado antes de recibir pedidos. La confirmación puede ser realizada por el superadministrador de PideTiétar (<em>SUPERADMIN</em>) o por el negocio al que está asignado (<em>BUSINESS_EMAIL</em>). Mientras el estado sea <em>PENDING</em>, el repartidor no podrá recibir oportunidades de entrega.</p>
+El repartidor debe ser confirmado antes de recibir pedidos. La confirmación puede ser realizada por el superadministrador de PideYa (<em>SUPERADMIN</em>) o por el negocio al que está asignado (<em>BUSINESS_EMAIL</em>). Mientras el estado sea <em>PENDING</em>, el repartidor no podrá recibir oportunidades de entrega.</p>
 <p>
 Un repartidor de negocio debe estar asociado a al menos un negocio. Un repartidor de plataforma puede ser asignado a varios negocios por el superadministrador.</p>
 
@@ -43,7 +43,7 @@ Estos términos regulan el uso de la aplicación y la coordinación de entregas.
 <p>
 El repartidor responde de los daños o pérdidas causados en la entrega por negligencia propia. No es responsable de la calidad del producto, que corresponde al negocio.</p>
 <p>
-PideTiétar no responde de los actos u omisiones del repartidor en la realización de la entrega, salvo negligencia grave de la plataforma.</p>
+PideYa no responde de los actos u omisiones del repartidor en la realización de la entrega, salvo negligencia grave de la plataforma.</p>
 
 <h2>8. Protección de datos</h2>
 <p>
@@ -51,7 +51,7 @@ Los datos del repartidor (nombre, correo, teléfono, dirección, DNI/NIE, IBAN) 
 
 <h2>9. Conductas prohibidas</h2>
 <p>
-No está permitido manipular pedidos, suplantar identidades, compartir credenciales, extraer datos de forma automatizada, acosar a clientes o negocios, o intentar alterar la seguridad del servicio. PideTiétar podrá suspender o retirar la confirmación de un repartidor cuando exista causa justificada.</p>
+No está permitido manipular pedidos, suplantar identidades, compartir credenciales, extraer datos de forma automatizada, acosar a clientes o negocios, o intentar alterar la seguridad del servicio. PideYa podrá suspender o retirar la confirmación de un repartidor cuando exista causa justificada.</p>
 
 <h2>10. Ley aplicable y jurisdicción</h2>
 <p>

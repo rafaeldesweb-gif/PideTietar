@@ -23,7 +23,7 @@ export default function TimesTablesSprintGame({ onClose }: TimesTablesSprintProp
   const [feedback, setFeedback] = useState('Elige una tabla y empieza el sprint.');
   const answerRef = useRef<HTMLInputElement | null>(null);
   const scoreRef = useRef(0);
-  const { bestScore, saving, saveScore } = useGameScore('times-tables-sprint', 'pidetietar-game-times-tables-best-v1');
+  const { bestScore, saving, saveScore } = useGameScore('times-tables-sprint', 'pideya-game-times-tables-best-v1');
 
   const finish = useCallback(() => {
     setStatus('finished'); setFeedback('¡Tiempo! Revisa tu puntuación y vuelve a intentarlo.'); void saveScore(scoreRef.current, 1);
@@ -53,13 +53,13 @@ export default function TimesTablesSprintGame({ onClose }: TimesTablesSprintProp
   useEffect(() => { const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose?.(); }; window.addEventListener('keydown', onKeyDown); return () => window.removeEventListener('keydown', onKeyDown); }, [onClose]);
 
   return (
-    <section className="pidetietar-times-tables" aria-label="Times Tables Sprint">
-      <div className="pidetietar-times-tables__card">
-        <div className="pidetietar-times-tables__header"><div><span className="pidetietar-times-tables__eyebrow">PideTiétar Play</span><h2>Times Tables Sprint</h2></div><div className="pidetietar-times-tables__timer">{timeLeft}s</div></div>
-        {status === 'start' && <><p>Elige una tabla y responde durante 60 segundos.</p><div className="pidetietar-times-tables__tables">{[2,3,4,5,6,7,8,9,10,11,12].map((value) => <button key={value} type="button" className={table === value ? 'is-selected' : ''} onClick={() => setTable(value)}>×{value}</button>)}<button type="button" className={table === 'mixed' ? 'is-selected' : ''} onClick={() => setTable('mixed')}>Mixta</button></div><button type="button" className="pidetietar-times-tables__primary" onClick={() => startGame()}><Play /> Empezar</button></>}
-        {status === 'playing' && <><div className="pidetietar-times-tables__question"><span>{question.a}</span><b>×</b><span>{question.b}</span><b>=</b><span>?</span></div><form onSubmit={submit} className="pidetietar-times-tables__form"><input ref={answerRef} value={answer} onChange={(event) => setAnswer(event.target.value.replace(/\D/g, '').slice(0, 3))} inputMode="numeric" autoComplete="off" aria-label="Respuesta" /><button type="submit">Comprobar</button></form><div className="pidetietar-times-tables__stats"><span>Puntos <b>{score}</b></span><span>Racha <b>{streak}</b></span></div><p className="pidetietar-times-tables__feedback">{feedback}</p></>}
-        {status === 'finished' && <div className="pidetietar-times-tables__finished"><Trophy /><h3>¡Buen sprint!</h3><p>Has conseguido <strong>{score}</strong> puntos.</p><button type="button" className="pidetietar-times-tables__primary" onClick={() => startGame()}><RotateCcw /> Volver a jugar</button>{saving && <small>Guardando puntuación…</small>}</div>}
-        <div className="pidetietar-times-tables__bottom"><span>Récord: {bestScore}</span><span>Tabla: {table === 'mixed' ? 'mixta' : `×${table}`}</span></div>
+    <section className="pideya-times-tables" aria-label="Times Tables Sprint">
+      <div className="pideya-times-tables__card">
+        <div className="pideya-times-tables__header"><div><span className="pideya-times-tables__eyebrow">PideYa Play</span><h2>Times Tables Sprint</h2></div><div className="pideya-times-tables__timer">{timeLeft}s</div></div>
+        {status === 'start' && <><p>Elige una tabla y responde durante 60 segundos.</p><div className="pideya-times-tables__tables">{[2,3,4,5,6,7,8,9,10,11,12].map((value) => <button key={value} type="button" className={table === value ? 'is-selected' : ''} onClick={() => setTable(value)}>×{value}</button>)}<button type="button" className={table === 'mixed' ? 'is-selected' : ''} onClick={() => setTable('mixed')}>Mixta</button></div><button type="button" className="pideya-times-tables__primary" onClick={() => startGame()}><Play /> Empezar</button></>}
+        {status === 'playing' && <><div className="pideya-times-tables__question"><span>{question.a}</span><b>×</b><span>{question.b}</span><b>=</b><span>?</span></div><form onSubmit={submit} className="pideya-times-tables__form"><input ref={answerRef} value={answer} onChange={(event) => setAnswer(event.target.value.replace(/\D/g, '').slice(0, 3))} inputMode="numeric" autoComplete="off" aria-label="Respuesta" /><button type="submit">Comprobar</button></form><div className="pideya-times-tables__stats"><span>Puntos <b>{score}</b></span><span>Racha <b>{streak}</b></span></div><p className="pideya-times-tables__feedback">{feedback}</p></>}
+        {status === 'finished' && <div className="pideya-times-tables__finished"><Trophy /><h3>¡Buen sprint!</h3><p>Has conseguido <strong>{score}</strong> puntos.</p><button type="button" className="pideya-times-tables__primary" onClick={() => startGame()}><RotateCcw /> Volver a jugar</button>{saving && <small>Guardando puntuación…</small>}</div>}
+        <div className="pideya-times-tables__bottom"><span>Récord: {bestScore}</span><span>Tabla: {table === 'mixed' ? 'mixta' : `×${table}`}</span></div>
       </div>
     </section>
   );

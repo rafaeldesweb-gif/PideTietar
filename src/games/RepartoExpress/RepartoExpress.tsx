@@ -49,7 +49,7 @@ interface RepartoExpressProps {
 }
 
 /**
- * Reparto Express – minijuego integrado en PideTiétar.
+ * Reparto Express – minijuego integrado en PideYa.
  *
  * Objetivo: completar cinco niveles recogiendo la meta de bolsas de cada uno.
  * La carretera acelera un 10 % cada 10 segundos de juego en cada nivel.
@@ -354,8 +354,8 @@ export default function RepartoExpress({ onClose }: RepartoExpressProps) {
         <div className="reparto-express-header" aria-hidden="true" />
         {/* Cabecera de marca: la referencia coloca el logotipo sobre la
             carretera, antes de los paneles de juego. */}
-        <div className="reparto-express-brand" aria-label="PideTiétar">
-          <ProjectLogo variant="split" alt="PideTiétar" />
+        <div className="reparto-express-brand" aria-label="PideYa">
+          <ProjectLogo variant="split" alt="PideYa" />
         </div>
 
         {/* Barra superior: pausa/inicio a la izquierda, cerrar a la derecha */}
@@ -446,10 +446,10 @@ export default function RepartoExpress({ onClose }: RepartoExpressProps) {
 
         {/* Pantalla de inicio */}
         <div className={`reparto-express-screen start-screen ${screen !== "start" ? "hidden" : ""}`}>
-          <div className="start-game-logo" aria-label="PideTiétar">
+          <div className="start-game-logo" aria-label="PideYa">
             <img
-              src="/PideTietar_logo_animado.webp"
-              alt="Logo animado de PideTiétar"
+              src="/PideYa_logo_animado.webp"
+              alt="Logo animado de PideYa"
             />
           </div>
           <div className="reparto-express-card">

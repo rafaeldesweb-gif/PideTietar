@@ -1,8 +1,8 @@
 /**
- * GameCardsRow – fila de portadas de juegos de "PideTietar Play".
+ * GameCardsRow – fila de portadas de juegos de "PideYa Play".
  *
  * Renderiza una tarjeta por juego registrado en GAMES_REGISTRY bajo la cabecera
- * "PideTiétar Play", que separa visualmente los juegos del catálogo superior.
+ * "PideYa Play", que separa visualmente los juegos del catálogo superior.
  * Cada tarjeta es una imagen de portada clicable. Al pulsar una portada:
  *
  * - Con sesión: abre el detalle del juego (ranking + "Jugar ahora" o
@@ -49,7 +49,7 @@ export const GameCardsRow: React.FC<GameCardsRowProps> = ({
         <div className="pide-play-header__row">
           <span className="pide-play-header__rule" aria-hidden="true" />
           <h2 id="pide-play-title" className="pide-play-header__title">
-            <span className="pide-play-header__brand">PideTiétar</span>
+            <span className="pide-play-header__brand">PideYa</span>
             <span className="pide-play-header__play">Play</span>
           </h2>
           <span
@@ -59,7 +59,7 @@ export const GameCardsRow: React.FC<GameCardsRowProps> = ({
         </div>
         <p className="pide-play-header__subtitle">
           <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
-          Minijuegos del Valle del Tiétar
+          Minijuegos de PideYa
         </p>
       </div>
 

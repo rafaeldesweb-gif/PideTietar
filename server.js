@@ -1190,7 +1190,7 @@ function ensureSqliteSchemaShape() {
     )`,
   );
 
-  // Niveles desbloqueados de PideTiétar Play. Una fila por usuario, juego y
+  // Niveles desbloqueados de PideYa Play. Una fila por usuario, juego y
   // nivel completado; la clave primaria evita duplicados al repetir un nivel.
   ensureTable(
     "game_progress",
@@ -1924,10 +1924,10 @@ function smtpFromAddress() {
 
 // Plantilla de marca para los correos de la plataforma (verificación y
 // recuperación). Todo el estilo va en línea: Gmail y Outlook eliminan las
-// etiquetas <style>. El logo se embebe con cid:pidetietar-logo (adjunto en
+// etiquetas <style>. El logo se embebe con cid:pideya-logo (adjunto en
 // cada sendMail) para que se vea aunque el cliente bloquee imágenes remotas.
 const BRAND_EMAIL_LOGO_PATH = path.join(__dirname, "public", "Logo.png");
-const BRAND_EMAIL_LOGO_CID = "pidetietar-logo";
+const BRAND_EMAIL_LOGO_CID = "pideya-logo";
 
 function renderBrandEmail({ heading, bodyHtml, preheader = "" }) {
   return `<!DOCTYPE html>
@@ -1940,7 +1940,7 @@ function renderBrandEmail({ heading, bodyHtml, preheader = "" }) {
           <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:100%; border-collapse:collapse;">
             <tr>
               <td align="center" style="background:#1a0903; background-image:linear-gradient(135deg, #1a0903 0%, #3a1503 60%, #6b2400 100%); border-radius:20px 20px 0 0; padding:28px 24px;">
-                <img src="cid:${BRAND_EMAIL_LOGO_CID}" alt="PideTiétar" width="180" style="display:block; width:180px; max-width:100%; height:auto; border:0;" />
+                <img src="cid:${BRAND_EMAIL_LOGO_CID}" alt="PideYa" width="180" style="display:block; width:180px; max-width:100%; height:auto; border:0;" />
                 <div style="color:#f6c594; font-family:Arial, sans-serif; font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-top:6px;">Valle del Tiétar · Ávila</div>
               </td>
             </tr>
@@ -1954,7 +1954,7 @@ function renderBrandEmail({ heading, bodyHtml, preheader = "" }) {
             </tr>
             <tr>
               <td style="background:#fffaf4; border:1px solid #efe6df; border-top:0; border-radius:0 0 20px 20px; padding:18px 36px; font-family:Arial, sans-serif; font-size:11px; line-height:18px; color:#8d7f73;">
-                PideTiétar · Pedidos entre vecinos y comercios del Valle del Tiétar.<br />
+                PideYa · Pedidos entre vecinos y comercios del Valle del Tiétar.<br />
                 Si no esperabas este mensaje, puedes ignorarlo: tu cuenta y tu contraseña siguen igual.
               </td>
             </tr>
@@ -2044,14 +2044,14 @@ async function sendVerificationEmail({ email, fullName, code }) {
   const name = fullName || "usuario";
   const bodyHtml = `
     <p style="margin:0 0 12px;">Hola <strong>${name}</strong>,</p>
-    <p style="margin:0 0 18px;">Para verificar tu cuenta de PideTiétar, introduce este código:</p>
+    <p style="margin:0 0 18px;">Para verificar tu cuenta de PideYa, introduce este código:</p>
     <div style="margin:0 0 18px; background:#fff5f0; border:2px dashed #ff4e00; border-radius:12px; padding:20px 12px; text-align:center; font-size:34px; font-weight:700; letter-spacing:8px; color:#a93200; font-family:'Courier New', monospace;">${code}</div>
     <p style="margin:0; color:#8d7f73; font-size:12px;">Este código expira en 15 minutos y sólo puede usarse una vez.</p>
   `;
 
   const delivery = await sendBrandEmail({
     to: email,
-    subject: `Tu código de verificación en PideTiétar: ${code}`,
+    subject: `Tu código de verificación en PideYa: ${code}`,
     text: `Hola ${name},\n\nTu código de verificación es: ${code}\n\nEste código expira en 15 minutos.\n`,
     heading: "Verifica tu cuenta",
     bodyHtml,
@@ -2174,7 +2174,7 @@ async function sendPasswordResetEmail({ email, fullName, resetUrl, minutes }) {
 
   const delivery = await sendBrandEmail({
     to: email,
-    subject: "Recupera tu contraseña en PideTiétar",
+    subject: "Recupera tu contraseña en PideYa",
     text: `Hola ${name},\n\nEl superadministrador ha iniciado la recuperación de tu contraseña.\nAbre este enlace para fijar una nueva clave (válido durante ${minutes} minutos):\n\n${resetUrl}\n\nSi no has solicitado esto, ignora el mensaje y tu contraseña sigue siendo la misma.\n`,
     heading: "Recupera tu contraseña",
     bodyHtml,
@@ -2207,7 +2207,7 @@ function sendWelcomeEmail({ email, fullName, role }) {
   const homeUrl = appHomeUrl();
   const bodyHtml = `
     <p style="margin:0 0 12px;">Hola <strong>${name}</strong>,</p>
-    <p style="margin:0 0 12px;">Te damos la bienvenida a <strong>PideTiétar</strong>, la app de pedidos entre vecinos y comercios del Valle del Tiétar.</p>
+    <p style="margin:0 0 12px;">Te damos la bienvenida a <strong>PideYa</strong>, la app de pedidos entre vecinos y comercios del Valle del Tiétar.</p>
     <p style="margin:0 0 20px;">${roleLine}</p>
     <p style="margin:0 0 18px; text-align:center;">
       <a href="${homeUrl}" style="display:inline-block; background:#1a0903; color:#8bca60; font-family:Arial, sans-serif; font-size:15px; font-weight:700; letter-spacing:1px; padding:14px 32px; border-radius:12px; text-decoration:none; background-image:linear-gradient(135deg, #1a0903 0%, #3a1503 70%, #6b2400 100%);">Entrar y explorar</a>
@@ -2217,9 +2217,9 @@ function sendWelcomeEmail({ email, fullName, role }) {
 
   return sendBrandEmail({
     to: email,
-    subject: "¡Bienvenido a PideTiétar!",
-    text: `Hola ${name},\n\nTe damos la bienvenida a PideTiétar, la app de pedidos entre vecinos y comercios del Valle del Tiétar.\n${roleLine}\n\nEntra aquí: ${homeUrl}\n`,
-    heading: "Bienvenido a PideTiétar",
+    subject: "¡Bienvenido a PideYa!",
+    text: `Hola ${name},\n\nTe damos la bienvenida a PideYa, la app de pedidos entre vecinos y comercios del Valle del Tiétar.\n${roleLine}\n\nEntra aquí: ${homeUrl}\n`,
+    heading: "Bienvenido a PideYa",
     bodyHtml,
     preheader: "Ya puedes pedir en los comercios del Valle del Tiétar",
   });
@@ -8656,7 +8656,7 @@ app.post(
         },
         settings: {
           payouts: {
-            statement_descriptor: "PIDE TIETAR",
+            statement_descriptor: "PIDE YA",
           },
         },
         metadata: {
@@ -8748,7 +8748,7 @@ app.get(
  * POST /api/stripe/payment-intent
  * Crea un Payment Intent con lógica de marketplace:
  * - El cliente paga el importe total.
- * - PideTiétar retiene su comisión (application_fee_amount).
+ * - PideYa retiene su comisión (application_fee_amount).
  * - El resto se transfiere a la cuenta conectada del negocio (transfer_data).
  */
 app.post(
@@ -8792,7 +8792,7 @@ app.post(
           pidetietar_business_id: businessId,
           pidetietar_customer_email: customerEmail,
         },
-        description: `Pedido ${orderId} - PideTiétar`,
+        description: `Pedido ${orderId} - PideYa`,
       };
 
       // Si se indica una cuenta de destino y un importe de transferencia, se
@@ -8841,7 +8841,7 @@ app.post(
       const payout = await stripe.payouts.create({
         amount: Math.round(amountCents),
         currency,
-        description: description || "Payout PideTiétar",
+        description: description || "Payout PideYa",
         method: "instant",
       });
 
@@ -9138,7 +9138,7 @@ async function startServer() {
   await ensureSchema();
 
   const httpServer = app.listen(PORT, "0.0.0.0", () => {
-    console.log(`PideTiétar backend running on http://0.0.0.0:${PORT}`);
+    console.log(`PideYa backend running on http://0.0.0.0:${PORT}`);
     console.log(`Database mode: ${databaseMode}`);
     console.log(GEOAPIFY_API_KEY
       ? 'Geoapify configurado: verificación de direcciones disponible.'

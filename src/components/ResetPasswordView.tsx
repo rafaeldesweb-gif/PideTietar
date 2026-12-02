@@ -74,7 +74,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({ token, onC
             </span>
             <div>
               <h2 className="text-lg font-bold text-white">Nueva contraseña</h2>
-              <p className="text-xs text-stone-400">Enlace de recuperación del superadmin de PideTiétar. Vale una sola vez y 60 minutos.</p>
+              <p className="text-xs text-stone-400">Enlace de recuperación del superadmin de PideYa. Vale una sola vez y 60 minutos.</p>
             </div>
           </div>
           <button

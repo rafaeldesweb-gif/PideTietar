@@ -4,7 +4,7 @@
 // Los archivos generados se guardan junto a los que usa la app:
 //   - src/assets/logo.webp ................ logo de la cabecera (360 px)
 //   - public/Logo.png ...................... icono PWA y favicon (512 px)
-//   - public/PideTietar_logo_animado.webp .. placeholder animado (240 px)
+//   - public/PideYa_logo_animado.webp .. placeholder animado (240 px)
 //   - public/og-image.jpg .................. imagen social 1200x630
 //   - public/assets/games/<id>/*.webp ...... portadas de los juegos
 //
@@ -50,15 +50,15 @@ const optimizePwaLogo = async () => {
 };
 
 const optimizeAnimatedPlaceholder = async () => {
-  const source = resolve('src/assets/brand/PideTietar_logo_animado.gif');
+  const source = resolve('src/assets/brand/PideYa_logo_animado.webp');
   if (!(await exists(source))) return;
-  const target = resolve('public/PideTietar_logo_animado.webp');
+  const target = resolve('public/PideYa_logo_animado.webp');
   const buffer = await sharp(source, { animated: true })
     .resize({ width: 240, withoutEnlargement: true })
     .webp({ quality: 50, effort: 5 })
     .toBuffer();
   await fs.writeFile(target, buffer);
-  console.log(`PideTietar_logo_animado.webp generado (${(buffer.length / 1024).toFixed(1)} KB)`);
+  console.log(`PideYa_logo_animado.webp generado (${(buffer.length / 1024).toFixed(1)} KB)`);
 };
 
 const optimizeOgImage = async () => {

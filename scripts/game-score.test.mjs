@@ -77,7 +77,7 @@ test('Reparto Express guarda puntuaciones, valida niveles y publica clasificaciÃ
   assert.equal(empty.data.me, null);
 });
 
-test('el progreso de PideTiÃ©tar Play se guarda por usuario y por juego', async (t) => {
+test('el progreso de PideYa Play se guarda por usuario y por juego', async (t) => {
   const { api, admin, password } = await startTestApp(t);
   const token = admin.token;
 

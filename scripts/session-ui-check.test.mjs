@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 
 test('sesión privada: salir, cerrar pestaña, restaurar, recargar y perder conexión', { timeout: 60000 }, async (t) => {
   const user = { id: 'usuario-sesion', role: 'CLIENT', name: 'Usuario de sesión', email: 'sesion@example.test', isEmailVerified: true };
-  const keys = ['pidetietar_token', 'pidetietar_orders', 'pidetietar_cart', 'pidetietar_google_token'];
+  const keys = ['pideya_token', 'pideya_orders', 'pideya_cart', 'pideya_google_token'];
   const fixture = `
     import React from 'react';import {createRoot} from 'react-dom/client';
     import {AppProvider,useApp,setSessionToken,getSessionToken} from './src/context/AppContext';
@@ -85,7 +85,7 @@ test('sesión privada: salir, cerrar pestaña, restaurar, recargar y perder cone
       await login();
       await page.evaluate((keys) => keys.forEach((key) => {
         localStorage.setItem(key, 'legado');
-        if (key !== 'pidetietar_token') window.sessionStore.setItem(key, 'dato-privado');
+        if (key !== 'pideya_token') window.sessionStore.setItem(key, 'dato-privado');
       }), keys);
       const sent = page.waitForResponse((response) => response.url().endsWith('/api/auth/logout'));
       await page.getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
@@ -104,7 +104,7 @@ test('sesión privada: salir, cerrar pestaña, restaurar, recargar y perder cone
       await page.reload();
       await mount();
       await page.waitForFunction(() => document.querySelector('#user')?.textContent === 'Usuario de sesión');
-      assert.equal(await page.evaluate(() => sessionStorage.getItem('pidetietar_token')), 'token-prueba');
+      assert.equal(await page.evaluate(() => sessionStorage.getItem('pideya_token')), 'token-prueba');
       assert.deepEqual(await page.evaluate((keys) => keys.map((key) => localStorage.getItem(key)), keys), keys.map(() => null));
     } finally { await context.close(); }
   });
@@ -127,7 +127,7 @@ test('sesión privada: salir, cerrar pestaña, restaurar, recargar y perder cone
     try {
       await login();
       await page.goto('http://sesion.test/otra-pagina');
-      assert.equal(await page.evaluate(() => sessionStorage.getItem('pidetietar_session_page_exited')), '1');
+      assert.equal(await page.evaluate(() => sessionStorage.getItem('pideya_session_page_exited')), '1');
       await page.goto('http://sesion.test/');
       await mount();
       assert.equal(await page.locator('#user').textContent(), 'Sin sesión');
@@ -169,7 +169,7 @@ test('sesión privada: salir, cerrar pestaña, restaurar, recargar y perder cone
       await page.getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
       await page.waitForFunction(() => document.querySelector('#user')?.textContent === 'Sin sesión');
       assert.equal(await page.evaluate(() => window.readToken()), '');
-      assert.equal(await page.evaluate(() => localStorage.getItem('pidetietar_token')), null);
+      assert.equal(await page.evaluate(() => localStorage.getItem('pideya_token')), null);
     } finally { await context.close(); }
   });
 

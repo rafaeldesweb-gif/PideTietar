@@ -293,7 +293,7 @@ export default function BreakoutGame({ onClose }: BreakoutGameProps) {
   const spriteCacheRef = useRef<Map<string, HTMLCanvasElement>>(new Map());
   const spriteKeyRef = useRef('');
   const [screen, setScreen] = useState<BreakoutScreen>('start');
-  const { bestScore, saving, saveScore } = useGameScore('breakout', 'pidetietar-game-breakout-best-v1');
+  const { bestScore, saving, saveScore } = useGameScore('breakout', 'pideya-game-breakout-best-v1');
 
   useEffect(() => {
     screenRef.current = screen;
@@ -702,12 +702,12 @@ export default function BreakoutGame({ onClose }: BreakoutGameProps) {
 
   const state = stateRef.current;
   return (
-    <section className="pidetietar-breakout" aria-label="Juego Breakout">
-      <canvas ref={canvasRef} className="pidetietar-breakout__canvas" width={LOGICAL_WIDTH} height={540} />
-      <div className="pidetietar-breakout__frame" aria-hidden="true" />
+    <section className="pideya-breakout" aria-label="Juego Breakout">
+      <canvas ref={canvasRef} className="pideya-breakout__canvas" width={LOGICAL_WIDTH} height={540} />
+      <div className="pideya-breakout__frame" aria-hidden="true" />
       {screen === 'start' && (
-        <div className="pidetietar-breakout__panel">
-          <span className="pidetietar-breakout__eyebrow">PideTiétar Play</span>
+        <div className="pideya-breakout__panel">
+          <span className="pideya-breakout__eyebrow">PideYa Play</span>
           <h2>Breakout</h2>
           <p>
             Rompe los 72 bloques. En el primer nivel no hay prisa; a partir del segundo el muro
@@ -715,15 +715,15 @@ export default function BreakoutGame({ onClose }: BreakoutGameProps) {
             los 30 segundos de juego. Cada 15 segundos aparece un bloque neón que revienta a su
             alrededor.
           </p>
-          <div className="pidetietar-breakout__actions">
+          <div className="pideya-breakout__actions">
             <button type="button" onClick={startGame}><Play /> Jugar</button>
           </div>
           <small>Récord de sesión: {bestScore} puntos</small>
         </div>
       )}
       {screen === 'levelup' && (
-        <div className="pidetietar-breakout__panel">
-          <span className="pidetietar-breakout__eyebrow">Nivel {state?.level ?? 1} superado</span>
+        <div className="pideya-breakout__panel">
+          <span className="pideya-breakout__eyebrow">Nivel {state?.level ?? 1} superado</span>
           <h2>¡Siguiente!</h2>
           <p>
             La bola irá un 5 % más rápida
@@ -732,20 +732,20 @@ export default function BreakoutGame({ onClose }: BreakoutGameProps) {
               : ' y el muro bajará otro 5 % más rápido.'}
             {' '}Mantienes {state?.lives ?? 3} vidas y {state?.score ?? 0} puntos.
           </p>
-          <div className="pidetietar-breakout__actions">
+          <div className="pideya-breakout__actions">
             <button type="button" onClick={nextLevel}><Play /> Nivel {(state?.level ?? 1) + 1}</button>
             <button type="button" className="is-secondary" onClick={onClose}><X /> Salir</button>
           </div>
         </div>
       )}
       {(screen === 'gameover' || screen === 'won') && (
-        <div className="pidetietar-breakout__panel">
-          <span className="pidetietar-breakout__eyebrow">
+        <div className="pideya-breakout__panel">
+          <span className="pideya-breakout__eyebrow">
             {screen === 'won' ? '¡Los cinco niveles superados!' : state?.reason === 'crush' ? 'El muro te ha aplastado' : 'Fin de la partida'}
           </span>
           <h2>{screen === 'won' ? '¡Leyenda!' : 'Buen intento'}</h2>
           <p>Puntuación: {state?.score ?? 0} · Récord: {bestScore}</p>
-          <div className="pidetietar-breakout__actions">
+          <div className="pideya-breakout__actions">
             <button type="button" onClick={startGame}><RotateCcw /> Volver a jugar</button>
             <button type="button" className="is-secondary" onClick={onClose}><X /> Salir</button>
           </div>
@@ -753,7 +753,7 @@ export default function BreakoutGame({ onClose }: BreakoutGameProps) {
         </div>
       )}
       {screen === 'paused' && (
-        <div className="pidetietar-breakout__pause">
+        <div className="pideya-breakout__pause">
           <Pause /> Pausa · pulsa P para continuar
         </div>
       )}

@@ -1,4 +1,4 @@
-# PideTiétar
+# PideYa
 
 Aplicación de pedidos y gestión para el Valle del Tiétar. Frontend React + Vite y backend Express en un único `server.js`.
 

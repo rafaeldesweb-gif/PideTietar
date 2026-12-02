@@ -631,7 +631,7 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
   const starsRef = useRef<Star[]>([]);
   const sparklesRef = useRef<Sparkle[]>([]);
   const [screen, setScreen] = useState<Screen>('start');
-  const { bestScore, saving, saveScore } = useGameScore('asteroids-html5', 'pidetietar-game-asteroids-html5-best-v1');
+  const { bestScore, saving, saveScore } = useGameScore('asteroids-html5', 'pideya-game-asteroids-html5-best-v1');
 
   useEffect(() => { screenRef.current = screen; }, [screen]);
 
@@ -875,15 +875,15 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
   }, [bestScore, finishGame, onClose, startGame]);
 
   return (
-    <section className="pidetietar-asteroids" aria-label="Juego Asteroids">
-      <div className="pidetietar-asteroids__stage">
-        <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="pidetietar-asteroids__canvas" />
+    <section className="pideya-asteroids" aria-label="Juego Asteroids">
+      <div className="pideya-asteroids__stage">
+        <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="pideya-asteroids__canvas" />
         {screen === 'playing' && (
-          <div className="pidetietar-asteroids__controls">
-            <div className="pidetietar-asteroids__pad">
+          <div className="pideya-asteroids__controls">
+            <div className="pideya-asteroids__pad">
               <button
                 type="button"
-                className="pidetietar-asteroids__btn"
+                className="pideya-asteroids__btn"
                 aria-label="Girar a la izquierda"
                 onPointerDown={pressControl('left')}
                 onPointerUp={releaseControl('left')}
@@ -894,7 +894,7 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
               </button>
               <button
                 type="button"
-                className="pidetietar-asteroids__btn"
+                className="pideya-asteroids__btn"
                 aria-label="Girar a la derecha"
                 onPointerDown={pressControl('right')}
                 onPointerUp={releaseControl('right')}
@@ -904,10 +904,10 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
                 <ChevronRight />
               </button>
             </div>
-            <div className="pidetietar-asteroids__pad">
+            <div className="pideya-asteroids__pad">
               <button
                 type="button"
-                className="pidetietar-asteroids__btn"
+                className="pideya-asteroids__btn"
                 aria-label="Avanzar"
                 onPointerDown={pressControl('thrust')}
                 onPointerUp={releaseControl('thrust')}
@@ -918,7 +918,7 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
               </button>
               <button
                 type="button"
-                className="pidetietar-asteroids__btn pidetietar-asteroids__btn--fire"
+                className="pideya-asteroids__btn pideya-asteroids__btn--fire"
                 aria-label="Disparar"
                 onPointerDown={pressControl('fire')}
                 onPointerUp={releaseControl('fire')}
@@ -931,8 +931,8 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
           </div>
         )}
         {screen === 'start' && (
-          <div className="pidetietar-asteroids__panel">
-            <span>PideTiétar Play</span>
+          <div className="pideya-asteroids__panel">
+            <span>PideYa Play</span>
             <h2>Asteroids</h2>
             <p>Rompe los cristales y esquiva la lluvia. Cada nivel trae dos asteroides dorados que mejoran tu arma.</p>
             <button type="button" onClick={startGame}><Play /> Empezar</button>
@@ -940,7 +940,7 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
           </div>
         )}
         {screen === 'over' && (
-          <div className="pidetietar-asteroids__panel">
+          <div className="pideya-asteroids__panel">
             <span>{stateRef.current?.victory ? 'Sector despejado' : 'Fin de la partida'}</span>
             <h2>{stateRef.current?.victory ? '¡Misión cumplida!' : '¡Nave destruida!'}</h2>
             <p>Puntuación: {stateRef.current?.score ?? 0} · Nivel {stateRef.current?.level ?? 1}/{LEVELS.length} · Récord: {bestScore}</p>
@@ -949,7 +949,7 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
             {saving && <small>Guardando puntuación…</small>}
           </div>
         )}
-        {screen === 'paused' && <div className="pidetietar-asteroids__pause">Pausa · pulsa P para continuar</div>}
+        {screen === 'paused' && <div className="pideya-asteroids__pause">Pausa · pulsa P para continuar</div>}
       </div>
     </section>
   );

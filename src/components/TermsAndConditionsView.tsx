@@ -43,7 +43,7 @@ const getDocContent = (type: TermsDoc) => {
         lastUpdated: CLIENT_UPDATED,
         content: TERMS_CLIENT_CONTENT,
         icon: <User className="mt-0.5 h-5 w-5 shrink-0 text-[#ff4e00]" />,
-        intro: 'Estos términos regulan la relación entre usted como cliente y PideTiétar al utilizar la aplicación para realizar pedidos de alimentación y restauración.',
+        intro: 'Estos términos regulan la relación entre usted como cliente y PideYa al utilizar la aplicación para realizar pedidos de alimentación y restauración.',
       };
     case 'business':
       return {
@@ -52,7 +52,7 @@ const getDocContent = (type: TermsDoc) => {
         lastUpdated: BUSINESS_UPDATED,
         content: TERMS_BUSINESS_CONTENT,
         icon: <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-[#ff4e00]" />,
-        intro: 'Estos términos regulan la relación entre su negocio y PideTiétar como plataforma de intermediación de pedidos.',
+        intro: 'Estos términos regulan la relación entre su negocio y PideYa como plataforma de intermediación de pedidos.',
       };
     case 'courier':
       return {
@@ -70,7 +70,7 @@ const getDocContent = (type: TermsDoc) => {
         lastUpdated: PRIVACY_UPDATED,
         content: PRIVACY_POLICY_CONTENT,
         icon: <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#ff4e00]" />,
-        intro: 'Información sobre cómo PideTiétar trata sus datos personales, con qué finalidad y cómo puede ejercer sus derechos.',
+        intro: 'Información sobre cómo PideYa trata sus datos personales, con qué finalidad y cómo puede ejercer sus derechos.',
       };
     case 'cookies':
       return {
@@ -79,7 +79,7 @@ const getDocContent = (type: TermsDoc) => {
         lastUpdated: COOKIES_UPDATED,
         content: COOKIE_POLICY_CONTENT,
         icon: <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#ff4e00]" />,
-        intro: 'Información sobre las cookies y el almacenamiento local que utiliza PideTiétar y cómo puede gestionarlos.',
+        intro: 'Información sobre las cookies y el almacenamiento local que utiliza PideYa y cómo puede gestionarlos.',
       };
     default:
       return {
@@ -88,7 +88,7 @@ const getDocContent = (type: TermsDoc) => {
         lastUpdated: TERMS_LAST_UPDATED,
         content: null,
         icon: <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#ff4e00]" />,
-        intro: 'Términos generales de uso de la aplicación PideTiétar.',
+        intro: 'Términos generales de uso de la aplicación PideYa.',
       };
   }
 };
@@ -137,7 +137,7 @@ export const TermsAndConditionsView: React.FC<TermsAndConditionsViewProps> = ({ 
         <div className="flex items-center gap-4">
           <ProjectLogo variant="badge" className="h-12 w-auto" />
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#ff8a5c]">PideTiétar</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#ff8a5c]">PideYa</p>
             <h1 className="mt-1 text-2xl font-black sm:text-3xl">{doc.title}</h1>
             <p className="mt-1 text-xs text-stone-400">Versión {doc.version} · Actualizado el {doc.lastUpdated}</p>
           </div>
@@ -162,7 +162,7 @@ export const TermsAndConditionsView: React.FC<TermsAndConditionsViewProps> = ({ 
           <div className="prose prose-stone max-w-none dark:prose-invert prose-headings:font-black prose-h2:mt-8 prose-h2:text-xl prose-h3:text-base prose-p:text-sm prose-p:leading-7">
             <h2 id="terminos-y-condiciones">1. Objeto de la aplicación</h2>
             <p>
-              PideTiétar es una plataforma digital de intermediación que facilita el contacto entre clientes, negocios de alimentación y repartidores dentro del Valle del Tiétar. La aplicación permite consultar ofertas, realizar pedidos, coordinar la entrega y comunicar el estado del pedido.
+              PideYa es una plataforma digital de intermediación que facilita el contacto entre clientes, negocios de alimentación y repartidores dentro del Valle del Tiétar. La aplicación permite consultar ofertas, realizar pedidos, coordinar la entrega y comunicar el estado del pedido.
             </p>
 
             <h2>2. Aceptación y cuenta de usuario</h2>
@@ -170,12 +170,12 @@ export const TermsAndConditionsView: React.FC<TermsAndConditionsViewProps> = ({ 
               Para crear una cuenta es necesario leer y aceptar estos términos. La persona usuaria debe aportar datos veraces, conservar sus credenciales y utilizar la aplicación de forma lícita. El uso de la cuenta es personal y la persona titular responde de la actividad realizada con ella.
             </p>
 
-            <h2>3. Papel de PideTiétar en las compras</h2>
+            <h2>3. Papel de PideYa en las compras</h2>
             <p>
-              PideTiétar pone en contacto a las partes y facilita las herramientas digitales de la operación. La compraventa del producto se formaliza entre el cliente y el negocio cuando el pedido es aceptado conforme al flujo de la aplicación. El negocio responde de la existencia, preparación, composición, alérgenos, calidad, precio y entrega del producto, salvo las obligaciones que legalmente correspondan a PideTiétar por sus propios servicios.
+              PideYa pone en contacto a las partes y facilita las herramientas digitales de la operación. La compraventa del producto se formaliza entre el cliente y el negocio cuando el pedido es aceptado conforme al flujo de la aplicación. El negocio responde de la existencia, preparación, composición, alérgenos, calidad, precio y entrega del producto, salvo las obligaciones que legalmente correspondan a PideYa por sus propios servicios.
             </p>
             <p>
-              La entrega podrá realizarla el propio negocio, un repartidor del negocio o un repartidor coordinado por la plataforma, según la modalidad mostrada en cada pedido. PideTiétar no garantiza la disponibilidad permanente de un negocio, de un repartidor ni de un producto.
+              La entrega podrá realizarla el propio negocio, un repartidor del negocio o un repartidor coordinado por la plataforma, según la modalidad mostrada en cada pedido. PideYa no garantiza la disponibilidad permanente de un negocio, de un repartidor ni de un producto.
             </p>
 
             <h2>4. Responsabilidad y funcionamiento del servicio</h2>
@@ -215,12 +215,12 @@ export const TermsAndConditionsView: React.FC<TermsAndConditionsViewProps> = ({ 
 
             <h2>8. Conductas prohibidas</h2>
             <p>
-              No está permitido utilizar la aplicación para actividades ilícitas, introducir datos falsos, manipular pedidos, suplantar a otra persona, compartir credenciales, extraer datos de forma automatizada, acosar a otras personas o intentar alterar la seguridad del servicio. PideTiétar podrá limitar o suspender una cuenta cuando exista una causa justificada, respetando la normativa aplicable.
+              No está permitido utilizar la aplicación para actividades ilícitas, introducir datos falsos, manipular pedidos, suplantar a otra persona, compartir credenciales, extraer datos de forma automatizada, acosar a otras personas o intentar alterar la seguridad del servicio. PideYa podrá limitar o suspender una cuenta cuando exista una causa justificada, respetando la normativa aplicable.
             </p>
 
             <h2>9. Cambios y ley aplicable</h2>
             <p>
-              PideTiétar podrá actualizar estos términos para adaptarlos a cambios legales, técnicos u operativos. Los cambios relevantes se comunicarán por la aplicación o por los medios disponibles. Se aplicará la legislación española, respetando los derechos imperativos de las personas consumidoras y las reglas de competencia judicial que resulten obligatorias.
+              PideYa podrá actualizar estos términos para adaptarlos a cambios legales, técnicos u operativos. Los cambios relevantes se comunicarán por la aplicación o por los medios disponibles. Se aplicará la legislación española, respetando los derechos imperativos de las personas consumidoras y las reglas de competencia judicial que resulten obligatorias.
             </p>
           </div>
         ) : (
@@ -241,7 +241,7 @@ export const TermsAndConditionsView: React.FC<TermsAndConditionsViewProps> = ({ 
             <span className="flex items-start gap-2 leading-5">
               <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#ff4e00]" />
               <span>
-                Acepto los {doc.title.toLowerCase()} de PideTiétar y confirmo que he podido leer esta página.
+                Acepto los {doc.title.toLowerCase()} de PideYa y confirmo que he podido leer esta página.
               </span>
             </span>
           </label>

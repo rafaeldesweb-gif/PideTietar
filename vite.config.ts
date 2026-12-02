@@ -55,7 +55,7 @@ export default defineConfig(() => {
             },
           ],
         },
-        includeAssets: ['/PideTietar-app-icon.ico', '/Logo.png', '/PideTietar_logo_animado.webp'],
+        includeAssets: ['/PideYa-app-icon.ico', '/Logo.png', '/PideYa_logo_animado.webp'],
         manifest: false,
       }),
     ],

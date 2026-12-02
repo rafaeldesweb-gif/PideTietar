@@ -3,7 +3,7 @@
  *
  * Muestra una capa a pantalla completa con confeti (canvas-confetti),
  * globos y serpentinas animadas, además de una tarjeta de enhorabuena.
- * Se usa en todos los juegos de PideTietar Play.
+ * Se usa en todos los juegos de PideYa Play.
  */
 
 import React, { useEffect } from 'react';

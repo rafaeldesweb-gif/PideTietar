@@ -30,7 +30,7 @@ let currentUserEmail: string | null = null;
 export function clearGoogleWorkspaceSession(): void {
   currentAccessToken = null;
   currentUserEmail = null;
-  sessionStore.removeItem('pidetietar_google_token');
+  sessionStore.removeItem('pideya_google_token');
 }
 
 export function initGoogleIdentityClient(clientId?: string): Promise<boolean> {
@@ -46,7 +46,7 @@ export function initGoogleIdentityClient(clientId?: string): Promise<boolean> {
           callback: (tokenResponse: any) => {
             if (tokenResponse.access_token) {
               currentAccessToken = tokenResponse.access_token;
-              sessionStore.setItem('pidetietar_google_token', tokenResponse.access_token);
+              sessionStore.setItem('pideya_google_token', tokenResponse.access_token);
             }
           },
         });
@@ -75,7 +75,7 @@ export function initGoogleIdentityClient(clientId?: string): Promise<boolean> {
               callback: (tokenResponse: any) => {
                 if (tokenResponse.access_token) {
                   currentAccessToken = tokenResponse.access_token;
-                  sessionStore.setItem('pidetietar_google_token', tokenResponse.access_token);
+                  sessionStore.setItem('pideya_google_token', tokenResponse.access_token);
                 }
               },
             });
@@ -98,7 +98,7 @@ export function initGoogleIdentityClient(clientId?: string): Promise<boolean> {
 export function requestGoogleAccessToken(): Promise<string> {
   return new Promise((resolve, reject) => {
     // Check if we have a stored token
-    const stored = sessionStore.getItem('pidetietar_google_token');
+    const stored = sessionStore.getItem('pideya_google_token');
     if (stored) {
       currentAccessToken = stored;
       return resolve(stored);
@@ -108,7 +108,7 @@ export function requestGoogleAccessToken(): Promise<string> {
       // In development or preview without external credentials, provide a clear fallback
       const simulatedToken = 'simulated_google_token_' + Date.now();
       currentAccessToken = simulatedToken;
-      sessionStore.setItem('pidetietar_google_token', simulatedToken);
+      sessionStore.setItem('pideya_google_token', simulatedToken);
       return resolve(simulatedToken);
     }
 
@@ -117,7 +117,7 @@ export function requestGoogleAccessToken(): Promise<string> {
         reject(new Error(resp.error_description || resp.error));
       } else if (resp.access_token) {
         currentAccessToken = resp.access_token;
-        sessionStore.setItem('pidetietar_google_token', resp.access_token);
+        sessionStore.setItem('pideya_google_token', resp.access_token);
         resolve(resp.access_token);
       }
     };
@@ -147,8 +147,8 @@ export async function scheduleOrderInGoogleCalendar(order: {
     const endTime = new Date(startTime.getTime() + 35 * 60 * 1000);
 
     const eventPayload = {
-      summary: `🍕 Pedido ${order.orderNumber} - ${order.businessName} (PideTiétar)`,
-      description: `Pedido de ${order.customerName} en ${order.businessName}.\nModalidad: ${order.deliveryType === 'DELIVERY' ? 'Reparto a domicilio' : 'Recogida en local'}\nTotal: ${(order.totalCents / 100).toFixed(2)}€\nDirección: ${order.deliveryAddress ? getDeliveryAddressString(order.deliveryAddress) : 'Recogida en tienda'}\n\nProgramado automáticamente desde PideTiétar.`,
+      summary: `🍕 Pedido ${order.orderNumber} - ${order.businessName} (PideYa)`,
+      description: `Pedido de ${order.customerName} en ${order.businessName}.\nModalidad: ${order.deliveryType === 'DELIVERY' ? 'Reparto a domicilio' : 'Recogida en local'}\nTotal: ${(order.totalCents / 100).toFixed(2)}€\nDirección: ${order.deliveryAddress ? getDeliveryAddressString(order.deliveryAddress) : 'Recogida en tienda'}\n\nProgramado automáticamente desde PideYa.`,
       location: order.deliveryAddress ? getDeliveryAddressString(order.deliveryAddress) : order.businessName,
       start: {
         dateTime: startTime.toISOString(),
