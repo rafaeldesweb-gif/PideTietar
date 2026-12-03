@@ -1,5 +1,6 @@
 import type { LevelConfig, Vec2 } from './PinballExternalLevels';
 import { mechanismPose, type PinballMechanisms } from './PinballMechanisms';
+import { FLIPPER_THICKNESS_SCALE } from './PinballExternalLevels';
 
 export type PinballArtwork = Record<'cyanRamp' | 'amberRamp' | 'reactor' | 'bumper' | 'slingshot' | 'targets'
   | 'flipper' | 'shield' | 'flipperGuide' | 'sideLane' | 'outerRail' | 'orangeButton' | 'star' | 'arrow' | 'lamp'
@@ -138,10 +139,9 @@ export function drawReferenceFlipper(ctx: CanvasRenderingContext2D, art: Pinball
   ctx.translate(f.x, f.y);
   ctx.rotate(right ? f.angle - Math.PI + sourceAngle : f.angle - sourceAngle);
   if (right) ctx.scale(-1, 1);
-  ctx.scale(scale, scale);
-  // Una sola textura transformada mantiene cuerpo y punta sincronizados.
-  // El radio físico de la punta conserva el aumento del 10 % sin duplicar
-  // fragmentos de la imagen ni crear una unión visual separada.
+  ctx.scale(scale, scale * FLIPPER_THICKNESS_SCALE);
+  // Una sola textura transformada mantiene cuerpo y punta sincronizados;
+  // el estrechamiento se aplica perpendicularmente al eje de la paleta.
   ctx.drawImage(material(art.flipper, hue, 1), -100, -205);
   ctx.restore();
 }

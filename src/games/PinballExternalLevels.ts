@@ -177,21 +177,22 @@ export const PLUNGER_HEAD_REST_Y = 690;
 export const PLUNGER_TRAVEL = 80;
 export const PLUNGER_SPRING_BASE_Y = 782;
 
-// Escala visual y física común de las paletas. Se reduce un 10 % sin mover
-// los pivotes, para que la imagen y la zona de colisión sigan coincidiendo.
-export const FLIPPER_SIZE_SCALE = 0.9;
+// Escala visual y física común de las paletas. Se reduce el largo un 15 % sin
+// mover los pivotes, y el grosor otro 20 % para conservar la nueva proporción.
+export const FLIPPER_SIZE_SCALE = 0.85;
+export const FLIPPER_THICKNESS_SCALE = 0.8;
 
 export const MAIN_FLIPPERS = {
-  left: { x: 132, y: 650, length: 99 * FLIPPER_SIZE_SCALE, baseRadius: 13 * FLIPPER_SIZE_SCALE, tipRadius: 7.7 * FLIPPER_SIZE_SCALE, restAngle: 0.48, activeAngle: -0.52 },
-  right: { x: 348, y: 650, length: 99 * FLIPPER_SIZE_SCALE, baseRadius: 13 * FLIPPER_SIZE_SCALE, tipRadius: 7.7 * FLIPPER_SIZE_SCALE, restAngle: Math.PI - 0.48, activeAngle: Math.PI + 0.52 },
+  left: { x: 132, y: 650, length: 99 * FLIPPER_SIZE_SCALE, baseRadius: 13 * FLIPPER_SIZE_SCALE * FLIPPER_THICKNESS_SCALE, tipRadius: 7.7 * FLIPPER_SIZE_SCALE * FLIPPER_THICKNESS_SCALE, restAngle: 0.48, activeAngle: -0.52 },
+  right: { x: 348, y: 650, length: 99 * FLIPPER_SIZE_SCALE, baseRadius: 13 * FLIPPER_SIZE_SCALE * FLIPPER_THICKNESS_SCALE, tipRadius: 7.7 * FLIPPER_SIZE_SCALE * FLIPPER_THICKNESS_SCALE, restAngle: Math.PI - 0.48, activeAngle: Math.PI + 0.52 },
 };
 
 export const UPPER_LEFT_FLIPPER = {
   x: 78,
   y: 356,
   length: 54 * FLIPPER_SIZE_SCALE,
-  baseRadius: 9 * FLIPPER_SIZE_SCALE,
-  tipRadius: 5 * FLIPPER_SIZE_SCALE,
+  baseRadius: 9 * FLIPPER_SIZE_SCALE * FLIPPER_THICKNESS_SCALE,
+  tipRadius: 5 * FLIPPER_SIZE_SCALE * FLIPPER_THICKNESS_SCALE,
   restAngle: 0.52,
   activeAngle: -0.45,
 };
