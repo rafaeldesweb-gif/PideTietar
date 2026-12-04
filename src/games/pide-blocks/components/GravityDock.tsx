@@ -23,12 +23,12 @@ export const GravityDock: React.FC<GravityDockProps> = ({
   const hasCharges = charges > 0;
 
   return (
-    <footer className="relative w-full max-w-4xl mx-auto px-3 py-2 flex items-center justify-between gap-3 z-20 select-none">
+    <footer className="blocks-game__gravity-dock relative w-full max-w-4xl mx-auto px-3 py-2 flex items-center justify-between gap-3 z-20 select-none">
       {/* Spacer or Left Helper indicator */}
       <div className="w-16 hidden sm:block" />
 
       {/* Centerpiece: "Usar carga de gravedad" button matching screenshot */}
-      <div className="flex-1 flex flex-col items-center justify-center">
+      <div className="blocks-game__gravity-action flex-1 flex flex-col items-center justify-center">
         <button
           onClick={onUseGravity}
           disabled={!hasCharges || isGravityAnimating}
@@ -90,7 +90,7 @@ export const GravityDock: React.FC<GravityDockProps> = ({
       </div>
 
       {/* Right Side: "Misiones" Button matching screenshot */}
-      <div className="flex flex-col items-center">
+      <div className="blocks-game__missions-action flex flex-col items-center">
         <button
           onClick={onOpenMissions}
           className="group flex flex-col items-center gap-1 px-3 sm:px-4 py-1.5 rounded-xl bg-gradient-to-b from-sky-900/80 to-slate-900 border border-cyan-500/60 hover:border-cyan-400 text-cyan-200 shadow-md active:scale-95 transition-all cursor-pointer"

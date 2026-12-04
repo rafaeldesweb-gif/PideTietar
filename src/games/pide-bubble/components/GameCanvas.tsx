@@ -64,6 +64,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const droppingBubblesRef = useRef<Bubble[]>([]);
   const trajectoryRef = useRef<TrajectoryPoint[]>([]);
   const aimAngleRef = useRef<number>(-Math.PI / 2);
+  const pendingAimRef = useRef<{ clientX: number; clientY: number } | null>(null);
+  const aimFrameRef = useRef<number | null>(null);
   const isAimingRef = useRef<boolean>(false);
   const ceilingOffsetRowsRef = useRef<number>(0);
   const screenShakeRef = useRef<number>(0);
@@ -440,8 +442,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     const speed = 19;
     const angle = aimAngleRef.current;
-    const launcherX = canvas.width / (window.devicePixelRatio || 1) / 2;
-    const launcherY = canvas.height / (window.devicePixelRatio || 1) - 65;
+    // La física y el apuntado usan píxeles CSS. El búfer interno puede tener
+    // un DPR limitado a 2 en móvil, así que no se debe dividir por el DPR
+    // nativo del teléfono (en algunos dispositivos es 3 o más).
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const launcherX = rect.width / 2;
+    const launcherY = rect.height - 65;
 
     projectileRef.current = {
       x: launcherX,
@@ -519,10 +526,32 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     );
   }, []);
 
+  // Pointermove puede llegar a una frecuencia mucho mayor que la pantalla.
+  // Agrupamos el cálculo de la trayectoria y lo ejecutamos una sola vez por
+  // frame para no competir con el bucle de dibujo durante el arrastre móvil.
+  const queueAimUpdate = useCallback((clientX: number, clientY: number) => {
+    pendingAimRef.current = { clientX, clientY };
+    if (aimFrameRef.current !== null) return;
+
+    aimFrameRef.current = window.requestAnimationFrame(() => {
+      aimFrameRef.current = null;
+      const pending = pendingAimRef.current;
+      pendingAimRef.current = null;
+      if (pending) updateAim(pending.clientX, pending.clientY);
+    });
+  }, [updateAim]);
+
   const handlePointerDown = (e: React.PointerEvent) => {
     if (isPaused || projectileRef.current || bubblesRemaining <= 0 || isLevelFinishedRef.current) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
+
+    try {
+      canvas.setPointerCapture?.(e.pointerId);
+    } catch {
+      // Algunos navegadores de escritorio no permiten capturar un pointer
+      // sintético; el apuntado sigue funcionando con los eventos del canvas.
+    }
 
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -534,6 +563,9 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     if (y > launcherY - 24 && Math.abs(x - launcherX) < 80) {
       handleSwapBubble();
       isAimingRef.current = false;
+      if (canvas.hasPointerCapture?.(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
       return;
     }
 
@@ -556,11 +588,17 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         return;
       }
 
-      updateAim(e.clientX, e.clientY);
+      queueAimUpdate(e.clientX, e.clientY);
     }
   };
 
   const handlePointerUp = (e: React.PointerEvent) => {
+    pendingAimRef.current = null;
+    if (aimFrameRef.current !== null) {
+      window.cancelAnimationFrame(aimFrameRef.current);
+      aimFrameRef.current = null;
+    }
+
     if (isAimingRef.current) {
       isAimingRef.current = false;
       const canvas = canvasRef.current;
@@ -577,6 +615,20 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       } else {
         trajectoryRef.current = [];
       }
+
+      if (canvas.hasPointerCapture?.(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
+    }
+  };
+
+  const handlePointerCancel = (e: React.PointerEvent) => {
+    isAimingRef.current = false;
+    pendingAimRef.current = null;
+    trajectoryRef.current = [];
+    const canvas = canvasRef.current;
+    if (canvas?.hasPointerCapture?.(e.pointerId)) {
+      canvas.releasePointerCapture(e.pointerId);
     }
   };
 
@@ -1783,6 +1835,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
         className="w-auto h-full max-h-full max-w-full aspect-[9/16] object-contain touch-none cursor-crosshair rounded-xl shadow-2xl border border-purple-900/40 select-none"
       />
 

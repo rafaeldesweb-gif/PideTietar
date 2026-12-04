@@ -708,7 +708,7 @@ export default function PideBlocksGame({
       />
 
       {/* Centerpiece: Stone Board Frame housing 8x8 Canvas and Piece Queue */}
-      <main className="relative flex-1 flex items-center justify-center p-1 sm:p-2 z-10 min-h-0">
+      <main className="blocks-game__main relative flex-1 flex items-center justify-center p-1 sm:p-2 z-10 min-h-0">
         <StoneBoardFrame
           sidecar={
             <PieceQueue
@@ -723,7 +723,7 @@ export default function PideBlocksGame({
             />
           }
         >
-          <div className="relative w-full aspect-square max-w-[460px] max-h-[460px] flex items-center justify-center">
+          <div className="blocks-game__board relative w-full aspect-square max-w-[460px] max-h-[460px] flex items-center justify-center">
             <canvas
               ref={canvasRef}
               onClick={handleCanvasClick}

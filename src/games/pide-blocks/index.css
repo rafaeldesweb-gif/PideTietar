@@ -30,6 +30,209 @@
   touch-action: none;
 }
 
+/*
+ * En móvil el HUD se convierte en una pequeña consola: controles y puntuación
+ * comparten la primera línea y el nivel/objetivo ocupan la segunda. Así la
+ * tarjeta de puntuación no queda recortada cuando el juego se abre en vertical.
+ */
+@media (max-width: 767px) {
+  .blocks-game__hud {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'controls score'
+      'status status';
+    align-items: center;
+    gap: 5px 8px;
+    padding: 6px 8px 4px !important;
+  }
+
+  .blocks-game__hud-controls {
+    grid-area: controls;
+    min-width: 0;
+  }
+
+  .blocks-game__hud-score {
+    grid-area: score;
+    justify-self: end;
+    min-width: 0;
+    gap: 4px !important;
+  }
+
+  .blocks-game__hud-status {
+    grid-area: status;
+    width: 100%;
+    max-width: none !important;
+    min-width: 0;
+  }
+
+  .blocks-game__hud-level {
+    width: auto;
+    max-width: 100%;
+    min-height: 28px;
+    padding: 3px 8px !important;
+    gap: 5px !important;
+    font-size: 11px !important;
+  }
+
+  .blocks-game__hud-objective {
+    min-height: 38px;
+    padding: 5px 8px !important;
+    gap: 6px !important;
+  }
+
+  .blocks-game__hud-objective > span {
+    min-width: 0;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal !important;
+  }
+
+  .blocks-game__score-card {
+    min-width: 0 !important;
+    width: clamp(72px, 25vw, 104px);
+    min-height: 39px;
+    padding: 3px 5px !important;
+  }
+
+  .blocks-game__score-card > span:first-child {
+    font-size: 9px !important;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .blocks-game__score-card > div {
+    font-size: 8px !important;
+    line-height: 1.1;
+  }
+
+  .blocks-game__score-card > span:last-child {
+    font-size: 13px !important;
+    line-height: 1.1;
+  }
+
+  .blocks-game__fullscreen-button {
+    padding: 7px !important;
+  }
+
+  .blocks-game__fullscreen-button svg,
+  .blocks-game__hud-controls button svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .blocks-game__main {
+    padding: 2px 6px !important;
+  }
+
+  .blocks-game__board-wrap {
+    height: 100%;
+    min-height: 0;
+    padding: 0 !important;
+  }
+
+  .blocks-game__board-frame {
+    height: min(100%, calc(100vw + 180px));
+    min-height: 0;
+    padding: 7px !important;
+    gap: 7px !important;
+    border-width: 2px !important;
+  }
+
+  .blocks-game__board-well {
+    min-height: 0;
+    flex: 1 1 auto;
+    padding: 3px !important;
+  }
+
+  .blocks-game__board {
+    width: auto !important;
+    height: 100%;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    aspect-ratio: 1;
+  }
+
+  .blocks-game__piece-tray {
+    height: clamp(108px, 24%, 146px);
+    min-height: 108px;
+    flex: 0 0 clamp(108px, 24%, 146px);
+  }
+
+  .blocks-game__gravity-dock {
+    padding: 4px 8px 8px !important;
+    gap: 7px !important;
+  }
+
+  .blocks-game__gravity-action {
+    min-width: 0;
+  }
+
+  .blocks-game__gravity-action button {
+    width: 100%;
+    min-width: 0;
+    padding: 7px 9px !important;
+    gap: 6px !important;
+  }
+
+  .blocks-game__gravity-action button > span:not(.hidden) {
+    min-width: 0;
+    font-size: 10px !important;
+    line-height: 1.1;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .blocks-game__missions-action {
+    flex: 0 0 auto;
+  }
+
+  .blocks-game__missions-action button {
+    padding: 6px 9px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .blocks-game__hud {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 5px;
+  }
+
+  .blocks-game__hud-controls {
+    gap: 3px !important;
+  }
+
+  .blocks-game__hud-controls button {
+    padding: 6px !important;
+  }
+
+  .blocks-game__score-card {
+    width: 72px;
+  }
+
+  .blocks-game__fullscreen-button {
+    padding: 6px !important;
+  }
+
+  .blocks-game__hud-objective {
+    font-size: 11px !important;
+  }
+
+  .blocks-game__piece-tray {
+    height: 104px;
+    min-height: 104px;
+    flex-basis: 104px;
+  }
+
+  .blocks-game__gravity-dock {
+    padding-inline: 5px !important;
+  }
+
+  .blocks-game__missions-action button {
+    padding-inline: 7px !important;
+  }
+}
+
 /* Custom glow and stone frame accents */
 @keyframes neonPulse {
   0%, 100% {

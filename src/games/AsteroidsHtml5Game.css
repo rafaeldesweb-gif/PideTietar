@@ -4,8 +4,9 @@
   width: 100%;
   height: 100%;
   min-height: 0;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   overflow: auto;
   background:
     radial-gradient(circle at 50% 18%, #2b1568 0%, #120828 45%, #06031a 100%);
@@ -15,9 +16,11 @@
 
 .pideya-asteroids__stage {
   position: relative;
-  display: inline-flex;
+  display: block;
+  flex: 0 0 auto;
+  width: min(100%, 780px);
   max-width: 100%;
-  max-height: 100%;
+  margin-top: clamp(36px, 7.5vh, 66px);
 }
 
 .pideya-asteroids__canvas {
@@ -25,7 +28,7 @@
   width: min(100%, 780px);
   max-width: 100%;
   height: auto;
-  max-height: 100%;
+  max-height: none;
   border: 1px solid rgb(150 225 255 / 32%);
   border-radius: 20px;
   box-shadow:
@@ -37,12 +40,15 @@
 
 /* --- Botones translúcidos de control --- */
 .pideya-asteroids__controls {
-  position: absolute;
-  inset: auto 0 14px;
   display: flex;
+  width: min(100%, 780px);
+  min-height: 84px;
+  box-sizing: border-box;
+  align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
-  pointer-events: none;
+  gap: 18px;
+  padding: 8px 16px 12px;
+  flex: 0 0 auto;
 }
 
 .pideya-asteroids__pad {
@@ -192,8 +198,11 @@
     border-radius: 14px;
   }
 
+  .pideya-asteroids__stage {
+    margin-top: 36px;
+  }
+
   .pideya-asteroids__controls {
-    bottom: 10px;
     padding: 0 10px;
   }
 

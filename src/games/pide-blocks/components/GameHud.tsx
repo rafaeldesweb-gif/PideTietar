@@ -28,9 +28,9 @@ export const GameHud: React.FC<GameHudProps> = ({
   onOpenMenu,
 }) => {
   return (
-    <header className="relative w-full max-w-4xl mx-auto px-2 pt-2 pb-1 flex items-center justify-between gap-2 z-20 select-none">
+    <header className="blocks-game__hud relative w-full max-w-4xl mx-auto px-2 pt-2 pb-1 flex items-center justify-between gap-2 z-20 select-none">
       {/* Top Left Menu & Audio Controls */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="blocks-game__hud-controls flex items-center gap-1.5 shrink-0">
         <button
           onClick={onOpenMenu}
           className="p-2 sm:p-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/70 text-slate-200 shadow-md active:scale-95 transition-transform flex items-center justify-center cursor-pointer"
@@ -55,9 +55,9 @@ export const GameHud: React.FC<GameHudProps> = ({
       </div>
 
       {/* Center Stone Tablet Banner: Level, XP & Objective */}
-      <div className="flex-1 max-w-lg mx-auto flex flex-col items-center">
+      <div className="blocks-game__hud-status flex-1 max-w-lg mx-auto flex flex-col items-center">
         {/* Upper Level & XP bar */}
-        <div className="flex items-center justify-center gap-2 px-3 py-1 bg-slate-800/95 border-t border-x border-slate-600/80 rounded-t-lg shadow-inner text-xs sm:text-sm font-semibold">
+        <div className="blocks-game__hud-level flex items-center justify-center gap-2 px-3 py-1 bg-slate-800/95 border-t border-x border-slate-600/80 rounded-t-lg shadow-inner text-xs sm:text-sm font-semibold">
           <span className="text-slate-200 font-cinzel tracking-wider">
             {currentLevel.name}
           </span>
@@ -71,7 +71,7 @@ export const GameHud: React.FC<GameHudProps> = ({
         </div>
 
         {/* Lower Objective Banner: "💎 X más para completar el nivel" */}
-        <div className="w-full flex items-center justify-center gap-2 px-3 sm:px-4 py-1.5 bg-gradient-to-r from-slate-900 via-slate-800/95 to-slate-900 border border-slate-600/90 rounded-b-lg shadow-lg relative overflow-hidden">
+        <div className="blocks-game__hud-objective w-full flex items-center justify-center gap-2 px-3 sm:px-4 py-1.5 bg-gradient-to-r from-slate-900 via-slate-800/95 to-slate-900 border border-slate-600/90 rounded-b-lg shadow-lg relative overflow-hidden">
           {/* Subtle neon glow sweep */}
           <div className="absolute inset-0 bg-cyan-500/10 pointer-events-none" />
 
@@ -109,9 +109,9 @@ export const GameHud: React.FC<GameHudProps> = ({
       </div>
 
       {/* Top Right Score Box & Fullscreen */}
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="blocks-game__hud-score flex items-center gap-1.5 shrink-0">
         {/* Score & Multiplier Card matching reference screenshot */}
-        <div className="px-2.5 sm:px-3.5 py-1 bg-gradient-to-b from-slate-800 to-slate-900 border border-slate-600/80 rounded-lg shadow-md flex flex-col items-center justify-center min-w-[76px] sm:min-w-[94px]">
+        <div className="blocks-game__score-card px-2.5 sm:px-3.5 py-1 bg-gradient-to-b from-slate-800 to-slate-900 border border-slate-600/80 rounded-lg shadow-md flex flex-col items-center justify-center min-w-[76px] sm:min-w-[94px]">
           <span className="text-[10px] sm:text-xs font-semibold text-purple-300 flex items-center gap-0.5">
             <Sparkles className="w-2.5 h-2.5 text-yellow-300" />
             <span className="tabular-nums font-mono">{multiplier}x</span> Multiplicador
@@ -127,7 +127,7 @@ export const GameHud: React.FC<GameHudProps> = ({
         {/* Fullscreen Toggle */}
         <button
           onClick={onToggleFullscreen}
-          className="p-2 sm:p-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/70 text-slate-200 shadow-md active:scale-95 transition-transform flex items-center justify-center cursor-pointer"
+          className="blocks-game__fullscreen-button p-2 sm:p-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/70 text-slate-200 shadow-md active:scale-95 transition-transform flex items-center justify-center cursor-pointer"
           title={isFullscreen ? 'Salir de Pantalla Completa' : 'Pantalla Completa'}
           aria-label="Alternar Pantalla Completa"
         >

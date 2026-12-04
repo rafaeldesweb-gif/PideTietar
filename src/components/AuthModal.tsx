@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useApp, setSessionToken } from '../context/AppContext';
 import { ProjectLogo } from './ProjectLogo';
 import { MediaView } from './MediaView';
-import { GeoapifyAddressInput } from './GeoapifyAddressInput';
 import {
   MEDIA_ACCEPT,
   isMediaUrl,
@@ -84,10 +83,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const addressVerificationInput = useRef({ address: addressInput, localityId, isOpen });
   addressVerificationInput.current = { address: addressInput, localityId, isOpen };
 
-  // Resetea TODOS los campos del formulario cada vez que se abre el modal,
-  // para que nunca queden datos residuales de sesiones o aperturas previas.
-  // Limpia tanto al abrir como al cerrar por seguridad.
-  useEffect(() => {
+  const resetAuthFormFields = () => {
     setFullName('');
     setPhoneNumber('');
     setAddressInput('');
@@ -100,6 +96,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     setAddressVerificationLoading(false);
     setRequiresEmailVerification(false);
     setVerificationCodeInput('');
+    authSubmissionPending.current = false;
+  };
+
+  // Resetea TODOS los campos del formulario cada vez que se abre el modal,
+  // para que nunca queden datos residuales de sesiones o aperturas previas.
+  // Limpia tanto al abrir como al cerrar por seguridad.
+  useEffect(() => {
+    resetAuthFormFields();
     setIsRegisterMode(true);
     // Campos de perfil y cambio de contraseña también vacíos.
     setProfileFullName('');
@@ -732,13 +736,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 </div>
               </div>
 
-              <form onSubmit={handleSubmitAuth} className="space-y-3.5 pt-2">
+              <form onSubmit={handleSubmitAuth} autoComplete="off" className="space-y-3.5 pt-2">
 
                 <div className="rounded-xl border border-stone-800 bg-stone-900/60 p-1">
                   <div className="grid grid-cols-2 gap-1 text-[11px] font-bold uppercase tracking-wide">
                     <button
                       type="button"
                       onClick={() => {
+                        resetAuthFormFields();
                         setIsRegisterMode(true);
                         clearPasswordChangeFlow();
                       }}
@@ -748,7 +753,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setIsRegisterMode(false)}
+                      onClick={() => {
+                        resetAuthFormFields();
+                        setIsRegisterMode(false);
+                        clearPasswordChangeFlow();
+                      }}
                       className={`rounded-lg px-3 py-2 transition ${!isRegisterMode ? 'bg-[#FF4E00] text-white' : 'text-stone-400 hover:text-white'}`}
                     >
                       Acceso
@@ -792,15 +801,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                     <label className="block text-xs font-bold text-stone-300 mb-1">
                       Dirección de entrega
                     </label>
-                    <GeoapifyAddressInput
+                    <input
+                      type="text"
+                      name="address"
+                      required
+                      maxLength={500}
+                      autoComplete="off"
+                      aria-autocomplete="none"
+                      spellCheck={false}
                       value={addressInput}
-                      localityId={localityId}
-                      onChange={(value) => {
-                        setAddressInput(value);
+                      onChange={(event) => {
+                        setAddressInput(event.target.value);
                         setAddressVerification(null);
                         setRegisterFieldErrors((previous) => ({ ...previous, address: '' }));
                       }}
-                      hasError={Boolean(registerFieldErrors.address) && !addressVerification?.streetVerified}
+                      placeholder="Calle, número"
+                      className={`w-full px-4 py-3 text-xs sm:text-sm rounded-xl border bg-[#1a1a1e] text-white placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-[#FF4E00] ${Boolean(registerFieldErrors.address) && !addressVerification?.streetVerified ? 'border-red-500' : 'border-stone-800'}`}
                     />
                     {(addressVerification?.verified || (addressVerification && !addressVerification.configured)) && (
                       <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -870,6 +886,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                     // y type="email" bloquearía el envío al escribir un usuario.
                     type={isRegisterMode ? 'email' : 'text'}
                     required
+                    autoComplete="off"
                     value={emailInput}
                     onChange={(e) => setEmailInput(e.target.value)}
                     placeholder={isRegisterMode ? 'tu@email.com' : 'tu@email.com o usuario'}
@@ -883,6 +900,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   </label>
                   <SensitiveInput
                     type="password"
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"

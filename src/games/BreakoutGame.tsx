@@ -55,8 +55,9 @@ interface BreakoutState {
 
 /**
  * Ancho lógico fijo: la física y los tamaños se expresan en estas unidades.
- * El alto lógico NO es fijo: se calcula con el tamaño real del lienzo, así el
- * campo de juego ocupa todo el alto disponible (más largo arriba y abajo).
+ * El alto lógico NO es fijo: se calcula con el tamaño real del lienzo. La
+ * cabina puede tener un tamaño distinto en escritorio y móvil sin deformar la
+ * física ni el HUD.
  */
 interface BreakoutGeometry {
   width: number;
@@ -93,7 +94,8 @@ const SIDE_PADDING_CSS = 18;
 /** Franja superior (en píxeles CSS) reservada al marcador. */
 const HUD_HEIGHT_CSS = 46;
 const HUD_PADDING_CSS = 18;
-const PADDLE_BOTTOM_LOGICAL = 56;
+/** Margen visible entre la pala y el borde inferior del campo. */
+const PADDLE_BOTTOM_CSS = 34;
 const BRICK_SCORE = 10;
 const SPECIAL_SCORE = 30;
 /** Cada 15 s un bloque al azar se convierte en especial neón. */
@@ -138,6 +140,7 @@ const BALL_SPEED_STEP = 1.05;
 const CRUSH_BASE_SECONDS = 65;
 const CRUSH_STEP = 1.05;
 const LEVEL_COUNT = 5;
+const STARTING_LIVES = 5;
 
 const LEVELS: LevelConfig[] = Array.from({ length: LEVEL_COUNT }, (_, index) => ({
   ballSpeed: BALL_SPEED_BASE * BALL_SPEED_STEP ** index,
@@ -152,7 +155,7 @@ const buildGeometry = (cssWidth: number, cssHeight: number): BreakoutGeometry =>
   const hudHeight = HUD_HEIGHT_CSS / scale;
   const brickGap = Math.max(6, width * 0.011);
   const brickWidth = (width - marginX * 2 - brickGap * (BRICK_COLUMNS - 1)) / BRICK_COLUMNS;
-  const paddleY = Math.max(hudHeight + brickWidth, height - PADDLE_BOTTOM_LOGICAL);
+  const paddleY = Math.max(hudHeight + brickWidth, height - PADDLE_BOTTOM_CSS / scale);
   const brickTop = hudHeight + brickGap;
   // Los bloques nunca invaden la zona de juego: como mucho ocupan el 72 % del hueco.
   const freeSpace = paddleY - brickTop - brickGap * (BRICK_ROWS + 1);
@@ -287,6 +290,7 @@ const buildBrickSprite = (palette: BrickPalette, wPx: number, hPx: number): HTML
 
 export default function BreakoutGame({ onClose }: BreakoutGameProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const paddleControlRef = useRef<HTMLInputElement | null>(null);
   const stateRef = useRef<BreakoutState | null>(null);
   const geometryRef = useRef<BreakoutGeometry>(buildGeometry(LOGICAL_WIDTH, 540));
   const screenRef = useRef<BreakoutScreen>('start');
@@ -309,7 +313,8 @@ export default function BreakoutGame({ onClose }: BreakoutGameProps) {
   }, [saveScore]);
 
   const startGame = useCallback(() => {
-    stateRef.current = createState(1, 0, 3, geometryRef.current);
+    stateRef.current = createState(1, 0, STARTING_LIVES, geometryRef.current);
+    if (paddleControlRef.current) paddleControlRef.current.value = '50';
     screenRef.current = 'playing';
     setScreen('playing');
   }, []);
@@ -320,11 +325,22 @@ export default function BreakoutGame({ onClose }: BreakoutGameProps) {
     stateRef.current = createState(
       level,
       previous?.score ?? 0,
-      previous?.lives ?? 3,
+      previous ? previous.lives + 1 : STARTING_LIVES,
       geometryRef.current,
     );
+    if (paddleControlRef.current) paddleControlRef.current.value = '50';
     screenRef.current = 'playing';
     setScreen('playing');
+  }, []);
+
+  const movePaddleFromControl = useCallback((value: number) => {
+    const state = stateRef.current;
+    if (!state || screenRef.current !== 'playing') return;
+    const geometry = geometryRef.current;
+    const minX = geometry.marginX;
+    const maxX = geometry.width - geometry.marginX - PADDLE_WIDTH;
+    const ratio = Math.max(0, Math.min(1, value / 100));
+    state.paddleX = minX + (maxX - minX) * ratio;
   }, []);
 
   useEffect(() => {
@@ -353,6 +369,11 @@ export default function BreakoutGame({ onClose }: BreakoutGameProps) {
       if (rect.width === 0) return;
       const x = ((clientX - rect.left) / rect.width) * LOGICAL_WIDTH;
       state.paddleX = clampPaddle(x - PADDLE_WIDTH / 2, geometryRef.current);
+
+      const minX = geometryRef.current.marginX;
+      const maxX = geometryRef.current.width - geometryRef.current.marginX - PADDLE_WIDTH;
+      const ratio = maxX > minX ? (state.paddleX - minX) / (maxX - minX) : 0.5;
+      if (paddleControlRef.current) paddleControlRef.current.value = String(Math.round(ratio * 100));
     };
 
     const spriteFor = (key: string, palette: BrickPalette, wPx: number, hPx: number) => {
@@ -383,6 +404,7 @@ export default function BreakoutGame({ onClose }: BreakoutGameProps) {
       }
 
       const state = stateRef.current;
+      if (state) state.paddleX = clampPaddle(state.paddleX, geometry);
       const delta = state ? Math.min(2.2, Math.max(0.4, (now - state.lastTime) / 16.67)) : 1;
       if (state) state.lastTime = now;
 
@@ -627,7 +649,7 @@ export default function BreakoutGame({ onClose }: BreakoutGameProps) {
       ctx.fillText(`Nivel ${state?.level ?? 1}/${LEVEL_COUNT}`, box.width / 2, hudY);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#dffbff';
-      ctx.fillText(`Vidas ${state?.lives ?? 3}`, box.width - HUD_PADDING_CSS, hudY);
+      ctx.fillText(`Vidas ${state?.lives ?? STARTING_LIVES}`, box.width - HUD_PADDING_CSS, hudY);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
 
@@ -703,8 +725,26 @@ export default function BreakoutGame({ onClose }: BreakoutGameProps) {
   const state = stateRef.current;
   return (
     <section className="pideya-breakout" aria-label="Juego Breakout">
-      <canvas ref={canvasRef} className="pideya-breakout__canvas" width={LOGICAL_WIDTH} height={540} />
-      <div className="pideya-breakout__frame" aria-hidden="true" />
+      <div className="pideya-breakout__field">
+        <canvas ref={canvasRef} className="pideya-breakout__canvas" width={LOGICAL_WIDTH} height={540} />
+        <div className="pideya-breakout__frame" aria-hidden="true" />
+      </div>
+      {screen === 'playing' && (
+        <div className="pideya-breakout__touch-control">
+          <label htmlFor="breakout-paddle-control">Desliza para mover la pala</label>
+          <input
+            ref={paddleControlRef}
+            id="breakout-paddle-control"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            defaultValue="50"
+            aria-label="Mover la pala de Breakout"
+            onChange={(event) => movePaddleFromControl(Number(event.currentTarget.value))}
+          />
+        </div>
+      )}
       {screen === 'start' && (
         <div className="pideya-breakout__panel">
           <span className="pideya-breakout__eyebrow">PideYa Play</span>
@@ -730,7 +770,7 @@ export default function BreakoutGame({ onClose }: BreakoutGameProps) {
             {(state?.level ?? 1) === 1
               ? ' y desde ahora el muro empieza a bajar.'
               : ' y el muro bajará otro 5 % más rápido.'}
-            {' '}Mantienes {state?.lives ?? 3} vidas y {state?.score ?? 0} puntos.
+            {' '}Ganas 1 vida y pasarás con {state ? state.lives + 1 : STARTING_LIVES + 1} vidas y {state?.score ?? 0} puntos.
           </p>
           <div className="pideya-breakout__actions">
             <button type="button" onClick={nextLevel}><Play /> Nivel {(state?.level ?? 1) + 1}</button>

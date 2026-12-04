@@ -665,15 +665,18 @@ export const apiFetch = async (path: string, options?: RequestInit) => {
 };
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Theme state fixed to the current dashboard design
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
+  // PideYa usa un único tema oscuro, independientemente de la preferencia del
+  // navegador. Así la interfaz no cambia de aspecto al cambiar el tema del SO.
+  const [isDarkMode] = useState<boolean>(true);
 
   useEffect(() => {
-    document.documentElement.classList.remove('dark');
-    localStorage.setItem('pideya_theme', 'light');
+    document.documentElement.classList.add('dark');
+    localStorage.setItem('pideya_theme', 'dark');
   }, []);
 
-  const toggleDarkMode = () => setIsDarkMode(false);
+  // Se conserva la función en el contexto por compatibilidad con los
+  // componentes que ya la consumen, pero el tema es deliberadamente fijo.
+  const toggleDarkMode = () => document.documentElement.classList.add('dark');
 
   // User state
   const [currentUser, setCurrentUser] = useState<User | null>(null);

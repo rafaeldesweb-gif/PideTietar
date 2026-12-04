@@ -2,21 +2,28 @@
   --breakout-cyan: #00e5ff;
   position: relative;
   display: flex;
-  width: 100%;
-  height: 100%;
+  width: min(calc(100% - 24px), 1120px);
+  height: min(calc(100% - 24px), 820px);
+  max-height: calc(100dvh - 86px);
   min-height: 0;
+  margin-inline: auto;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  border: 1px solid rgb(0 229 255 / 28%);
+  border-radius: 26px;
   background: #061432;
+  box-shadow: 0 18px 46px rgb(0 0 0 / 40%), inset 0 0 34px rgb(0 229 255 / 8%);
   color: #fff;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   touch-action: none;
 }
 
-/* El lienzo ocupa todo el contenedor: el campo de juego se estira a lo alto. */
+/* La cabina se limita en escritorio, pero el lienzo sigue adaptando su alto. */
+.pideya-breakout__field { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
 .pideya-breakout__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .pideya-breakout__frame { position: absolute; inset: 8px; pointer-events: none; border: 2px solid rgb(0 229 255 / 35%); border-radius: 24px; box-shadow: inset 0 0 28px rgb(0 229 255 / 18%), 0 0 18px rgb(0 229 255 / 18%); }
+.pideya-breakout__touch-control { display: none; }
 .pideya-breakout__panel { position: absolute; z-index: 2; width: min(90%, 400px); padding: 28px; border: 1px solid rgb(0 229 255 / 45%); border-radius: 24px; background: linear-gradient(145deg, rgb(8 29 77 / 92%), rgb(42 11 76 / 94%)); box-shadow: 0 0 30px rgb(0 229 255 / 24%), inset 0 0 24px rgb(255 78 0 / 12%); text-align: center; }
 .pideya-breakout__eyebrow { color: #ffb703; font-size: .68rem; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
 .pideya-breakout__panel h2 { margin: 8px 0; font-size: clamp(2rem, 7vw, 3rem); font-weight: 900; text-shadow: 0 0 18px rgb(0 229 255 / 70%); }
@@ -28,5 +35,89 @@
 .pideya-breakout__panel small { display: block; margin-top: 15px; color: #a8c2e8; font-size: .72rem; }
 .pideya-breakout__pause { position: absolute; z-index: 2; top: 50%; left: 50%; display: inline-flex; align-items: center; gap: 8px; transform: translate(-50%, -50%); border: 1px solid rgb(255 183 3 / 60%); border-radius: 999px; padding: 10px 18px; background: rgb(6 20 50 / 92%); color: #ffe29a; font-size: .85rem; font-weight: 700; white-space: nowrap; }
 .pideya-breakout__pause svg { width: 15px; height: 15px; }
+
+@media (max-width: 700px) {
+  .pideya-breakout {
+    width: calc(100% - 12px);
+    height: calc(100% - 8px);
+    max-height: none;
+    border-radius: 20px;
+  }
+
+  /* Reservamos una franja real bajo el lienzo para que el dedo no tape la pala. */
+  .pideya-breakout__field { bottom: 86px; }
+  .pideya-breakout__frame { inset: 6px; border-radius: 18px; }
+  .pideya-breakout__touch-control {
+    position: absolute;
+    z-index: 3;
+    right: 18px;
+    bottom: 10px;
+    left: 18px;
+    display: flex;
+    height: 62px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 14px 8px;
+    border: 1px solid rgb(0 229 255 / 36%);
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgb(8 29 77 / 94%), rgb(8 18 49 / 98%));
+    box-shadow: 0 0 18px rgb(0 229 255 / 16%), inset 0 0 14px rgb(0 229 255 / 9%);
+    touch-action: pan-x;
+  }
+
+  .pideya-breakout__touch-control label {
+    color: #bcefff;
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .pideya-breakout__touch-control input {
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--breakout-cyan);
+    cursor: ew-resize;
+    touch-action: pan-x;
+  }
+
+  .pideya-breakout__touch-control input::-webkit-slider-runnable-track {
+    height: 7px;
+    border: 1px solid rgb(0 229 255 / 48%);
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgb(0 229 255 / 28%), rgb(21 101 255 / 45%), rgb(255 78 0 / 35%));
+    box-shadow: 0 0 10px rgb(0 229 255 / 26%);
+  }
+
+  .pideya-breakout__touch-control input::-webkit-slider-thumb {
+    width: 25px;
+    height: 25px;
+    margin-top: -10px;
+    border: 2px solid #d5fbff;
+    border-radius: 50%;
+    background: var(--breakout-cyan);
+    box-shadow: 0 0 14px rgb(0 229 255 / 90%);
+    appearance: none;
+  }
+
+  .pideya-breakout__touch-control input::-moz-range-track {
+    height: 7px;
+    border: 1px solid rgb(0 229 255 / 48%);
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgb(0 229 255 / 28%), rgb(21 101 255 / 45%), rgb(255 78 0 / 35%));
+  }
+
+  .pideya-breakout__touch-control input::-moz-range-thumb {
+    width: 21px;
+    height: 21px;
+    border: 2px solid #d5fbff;
+    border-radius: 50%;
+    background: var(--breakout-cyan);
+    box-shadow: 0 0 14px rgb(0 229 255 / 90%);
+  }
+}
 
 @media (max-width: 520px) { .pideya-breakout__panel { padding: 22px 18px; } }

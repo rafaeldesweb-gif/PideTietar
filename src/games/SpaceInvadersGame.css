@@ -4,8 +4,9 @@
   width: 100%;
   height: 100%;
   min-height: 0;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   overflow: auto;
   background:
     radial-gradient(circle at 50% 12%, #2c1466 0%, #120829 46%, #06031a 100%);
@@ -17,14 +18,25 @@
   position: relative;
   display: inline-flex;
   max-width: 100%;
-  max-height: 100%;
+  flex: 0 0 auto;
+}
+
+.pideya-space-invaders__controls {
+  display: flex;
+  width: min(100%, 700px);
+  min-height: 84px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 8px 18px 12px;
 }
 
 .pideya-space-invaders__canvas {
   display: block;
-  /* El tamaño exacto lo fija el ResizeObserver del componente (proporción 700 × 912). */
+  /* El tamaño exacto lo fija el ResizeObserver del componente (proporción 700 × 1140). */
   max-width: 100%;
-  max-height: 100%;
+  max-height: none;
   border-radius: 20px;
   box-shadow:
     0 0 0 1px rgb(150 225 255 / 32%) inset,
@@ -36,45 +48,65 @@
 
 /* --- Controles translúcidos: izquierda, derecha y disparo --- */
 .pideya-space-invaders__pad {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
+  position: static;
   display: flex;
-  gap: 12px;
+  gap: 10px;
 }
 
 .pideya-space-invaders__control,
 .pideya-space-invaders__fire {
+  position: relative;
+  overflow: hidden;
   display: grid;
   place-items: center;
-  width: 62px;
-  height: 62px;
+  width: 68px;
+  height: 68px;
   padding: 0;
-  border: 1px solid rgb(150 225 255 / 42%);
+  border: 2px solid rgb(102 211 255 / 72%);
   border-radius: 50%;
-  background: rgb(22 44 96 / 28%);
-  color: #d8f6ff;
+  background:
+    radial-gradient(circle at 34% 25%, rgb(175 246 255 / 35%), transparent 22%),
+    linear-gradient(145deg, #193e79 0%, #091a42 52%, #03091f 100%);
+  color: #ecfdff;
   cursor: pointer;
   touch-action: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   backdrop-filter: blur(4px);
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 6%) inset,
-    0 0 22px rgb(60 180 255 / 22%);
-  transition: background .12s ease, transform .08s ease, box-shadow .12s ease;
+    0 0 0 2px rgb(255 255 255 / 10%) inset,
+    0 5px 0 #04102d,
+    0 0 18px rgb(36 191 255 / 36%),
+    0 0 34px rgb(36 117 255 / 22%);
+  transition: transform .08s ease, filter .12s ease, box-shadow .12s ease;
+}
+
+.pideya-space-invaders__control::before,
+.pideya-space-invaders__fire::before {
+  position: absolute;
+  top: 8%;
+  left: 15%;
+  width: 70%;
+  height: 24%;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 32%);
+  content: '';
+  filter: blur(3px);
+  pointer-events: none;
 }
 
 .pideya-space-invaders__fire {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  border-color: rgb(255 196 96 / 55%);
-  background: rgb(255 170 60 / 14%);
-  color: #ffe9bd;
+  position: static;
+  border-color: rgb(255 194 71 / 82%);
+  background:
+    radial-gradient(circle at 34% 25%, rgb(255 246 180 / 45%), transparent 22%),
+    linear-gradient(145deg, #a35b14 0%, #54230d 52%, #210b0b 100%);
+  color: #fff3bb;
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 6%) inset,
-    0 0 22px rgb(255 150 40 / 26%);
+    0 0 0 2px rgb(255 255 255 / 12%) inset,
+    0 5px 0 #1d0908,
+    0 0 18px rgb(255 173 45 / 48%),
+    0 0 36px rgb(255 100 25 / 25%);
 }
 
 .pideya-space-invaders__control svg,
@@ -84,23 +116,38 @@
 }
 
 .pideya-space-invaders__control svg {
-  filter: drop-shadow(0 0 6px rgb(120 220 255 / 75%));
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 0 5px rgb(120 220 255 / 90%));
 }
 
 .pideya-space-invaders__fire svg {
-  filter: drop-shadow(0 0 6px rgb(255 196 96 / 75%));
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 0 6px rgb(255 196 96 / 95%));
 }
 
 .pideya-space-invaders__control:active,
 .pideya-space-invaders__fire:active {
-  transform: scale(.93);
-  background: rgb(90 200 255 / 28%);
-  box-shadow: 0 0 28px rgb(80 200 255 / 45%);
+  transform: translateY(3px) scale(.96);
+  filter: brightness(1.2);
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 12%) inset,
+    0 2px 0 #04102d,
+    0 0 28px rgb(80 200 255 / 62%);
 }
 
 .pideya-space-invaders__fire:active {
-  background: rgb(255 176 64 / 38%);
-  box-shadow: 0 0 28px rgb(255 170 60 / 55%);
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 12%) inset,
+    0 2px 0 #1d0908,
+    0 0 30px rgb(255 170 60 / 72%);
+}
+
+.pideya-space-invaders__control:focus-visible,
+.pideya-space-invaders__fire:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
 }
 
 /* --- Paneles --- */
@@ -198,20 +245,17 @@
   }
 
   .pideya-space-invaders__pad {
-    left: 10px;
-    bottom: 8px;
-    gap: 8px;
+    gap: 7px;
   }
 
   .pideya-space-invaders__control,
   .pideya-space-invaders__fire {
-    width: 48px;
-    height: 48px;
+    width: 56px;
+    height: 56px;
   }
 
   .pideya-space-invaders__fire {
-    right: 10px;
-    bottom: 8px;
+    position: static;
   }
 
   .pideya-space-invaders__control svg,

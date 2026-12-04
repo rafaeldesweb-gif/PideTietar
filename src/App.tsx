@@ -48,6 +48,9 @@ const ContactView = lazy(() =>
 const GameCardsRow = lazy(() =>
   import('./components/GameCardsRow').then((module) => ({ default: module.GameCardsRow })),
 );
+const GameHub = lazy(() =>
+  import('./components/GameHub').then((module) => ({ default: module.GameHub })),
+);
 const GameDetailView = lazy(() =>
   import('./components/GameDetailView').then((module) => ({ default: module.GameDetailView })),
 );
@@ -91,10 +94,13 @@ const parsePlayHash = (hash: string): PlayLocation | null => {
   return null;
 };
 
-// El minijuego solo está disponible con sesión: si no hay token, ni siquiera
-// se restaura la vista al recargar (la comprobación real la hace `currentUser`).
-const readInitialPlayLocation = (): PlayLocation | null =>
-  getSessionToken() ? parsePlayHash(window.location.hash) : null;
+// El catálogo es público; las fichas y las partidas requieren sesión para
+// evitar que un enlace directo permita saltarse el acceso al juego.
+const readInitialPlayLocation = (): PlayLocation | null => {
+  const play = parsePlayHash(window.location.hash);
+  if (play?.kind === 'hub') return play;
+  return getSessionToken() ? play : null;
+};
 
 const readInitialView = (): string => {
   if (isTermsHash(window.location.hash)) return 'terms';
@@ -250,16 +256,16 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [currentView]);
 
-  // La vista de juegos exige sesión iniciada: un invitado que llegue por hash
-  // vuelve a la portada sin conservar la URL del minijuego. Lo mismo vale para
-  // una partida abierta por enlace cuando la sesión ya no es válida.
+  // El catálogo se puede consultar sin sesión. Las fichas y partidas, en
+  // cambio, vuelven a la portada si la sesión ya no es válida.
   useEffect(() => {
     if (!sessionChecked || currentUser) return;
+    if (currentView === 'juegos' && !selectedGameId) return;
     if (currentView !== 'juegos' && currentView !== 'juego-activo') return;
     setSelectedGameId(null);
     setActiveGameId(null);
     setCurrentView('home');
-  }, [sessionChecked, currentUser, currentView]);
+  }, [sessionChecked, currentUser, currentView, selectedGameId]);
 
   // La ruta de PideYa Play vive en la URL para poder compartirla y para
   // sobrevivir a una recarga. Al bajar un nivel (ficha, partida) se apila una
@@ -272,7 +278,7 @@ export default function App() {
         ? `#jugar/${encodeURIComponent(activeGameId)}`
         : currentView === 'juegos' && selectedGameId
           ? `#juego/${encodeURIComponent(selectedGameId)}`
-          : currentView === 'juegos' && currentUser
+          : currentView === 'juegos' && !selectedGameId
             ? '#juegos'
             : '';
     const nextDepth = playDepth(currentView, selectedGameId, activeGameId);
@@ -505,6 +511,14 @@ export default function App() {
                 }}
                 onRequestLogin={() => setAuthModalOpen(true)}
               />
+            ) : currentView === 'juegos' ? (
+              <GameHub
+                onOpenGame={(game) => {
+                  setSelectedGameId(game.id);
+                  setCurrentView('juegos');
+                }}
+                onRequestLogin={() => setAuthModalOpen(true)}
+              />
             ) : (
               <>
                 {currentView === 'juegos' && !currentUser && !sessionChecked && (
@@ -532,17 +546,17 @@ export default function App() {
         </Suspense>
       </main>
 
-      {/* Fila de portadas de juegos de PideYa Play: visible en portada y en la vista de juegos sin partida activa */}
+      {/* Acceso a PideYa Play: las portadas se muestran sólo dentro de #juegos. */}
       <Suspense fallback={null}>
-      {!isLoading && !pageError && (currentView !== 'juegos' || !selectedGameId) && (
+      {!isLoading && !pageError && currentView !== 'juegos' && currentView !== 'juego-activo' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <GameCardsRow
-            onOpenGame={(game) => {
+            onOpenGames={() => {
               setSelectedBusiness(null);
-              setSelectedGameId(game.id);
+              setSelectedGameId(null);
+              setActiveGameId(null);
               setCurrentView('juegos');
             }}
-            onRequestLogin={() => setAuthModalOpen(true)}
           />
         </div>
       )}

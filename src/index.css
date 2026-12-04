@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light;
-  background-color: #f7f4f1;
+  color-scheme: dark;
+  background-color: #0b0a09;
   font-family: "Inter", "Segoe UI", sans-serif;
   line-height: 1.5;
   font-weight: 400;
@@ -335,7 +335,7 @@
 html {
   width: 100%;
   min-height: 100%;
-  background: #f7f4f1;
+  background: #0b0a09;
   scroll-behavior: smooth;
 }
 
@@ -344,8 +344,8 @@ body {
   width: 100%;
   min-width: 0;
   min-height: 100dvh;
-  background: #f7f4f1;
-  color: #1a1a1a;
+  background: #0b0a09;
+  color: #fff7ed;
   overflow-x: clip;
 }
 
@@ -393,16 +393,31 @@ button {
 
 html.dark {
   color-scheme: dark;
-  background-color: #1A0600;
+  background-color: #0b0a09;
 }
 
 html.dark body {
-  background: #1A0600;
-  color: #F5BB00;
+  background: #0b0a09;
+  color: #fff7ed;
 }
 
+/* Todas las superficies parten del negro cálido de la referencia. Los
+   niveles intermedios conservan profundidad en cabeceras, tarjetas y modales. */
 html.dark .bg-white,
 html.dark .bg-stone-50,
+html.dark .bg-stone-900,
+html.dark .bg-stone-950,
+html.dark [class*="bg-white/"],
+html.dark [class~="bg-[#fffaf5]"],
+html.dark [class~="bg-[#fffdfb]"],
+html.dark [class~="bg-[#fff2eb]"],
+html.dark [class~="bg-[#121216]"],
+html.dark [class~="bg-[#141418]"],
+html.dark [class~="bg-[#1d0d09]"],
+html.dark [class~="bg-[#1A0600]"] {
+  background-color: #0b0a09 !important;
+}
+
 html.dark .bg-stone-100,
 html.dark .bg-stone-200,
 html.dark .bg-stone-300,
@@ -411,24 +426,14 @@ html.dark .bg-stone-500,
 html.dark .bg-stone-600,
 html.dark .bg-stone-700,
 html.dark .bg-stone-800,
-html.dark .bg-stone-900,
-html.dark .bg-stone-950,
-html.dark [class~="bg-[#fffaf5]"],
-html.dark [class~="bg-[#fffdfb]"],
-html.dark [class~="bg-[#121216]"],
-html.dark [class~="bg-[#141418]"],
 html.dark [class~="bg-[#18181e]"],
 html.dark [class~="bg-[#201c1a]"],
-html.dark [class~="bg-[#1d0d09]"],
-html.dark [class~="bg-[#1A0600]"] {
-  background-color: #1A0600 !important;
+html.dark [class~="bg-[#3a2c26]"] {
+  background-color: #171310 !important;
 }
 
-html.dark [class~="bg-[#A32300]"],
-html.dark [class~="bg-[#FF4E00]"],
-html.dark [class~="bg-[#F5BB00]"],
-html.dark [class~="bg-[#808080]"] {
-  background-color: #A32300 !important;
+html.dark [class~="bg-[#A32300]"] {
+  background-color: #8f2d00 !important;
 }
 
 html.dark .text-stone-900,
@@ -443,7 +448,7 @@ html.dark .text-stone-100,
 html.dark .text-stone-950,
 html.dark .text-white,
 html.dark .text-black {
-  color: #F5BB00 !important;
+  color: #fff7ed !important;
 }
 
 html.dark .text-stone-500,
@@ -452,16 +457,11 @@ html.dark .text-stone-400,
 html.dark .text-stone-300,
 html.dark .text-stone-200,
 html.dark .text-stone-100 {
-  color: #808080 !important;
+  color: #b8aea6 !important;
 }
 
-html.dark [class~="text-[#FF4E00]"],
-html.dark [class~="text-[#A32300]"],
-html.dark [class~="text-[#F5BB00]"],
-html.dark .text-amber-400,
-html.dark .text-amber-300,
-html.dark .text-yellow-400 {
-  color: #F5BB00 !important;
+html.dark [class~="text-[#A32300]"] {
+  color: #ff6a00 !important;
 }
 
 html.dark .border-stone-200,
@@ -473,21 +473,20 @@ html.dark [class~="border-[#e6d7c5]"],
 html.dark [class~="border-[#eadcc7]"],
 html.dark [class~="border-[#f0e2d5]"],
 html.dark [class~="border-[#3a2c26]"] {
-  border-color: #FF4E00 !important;
+  border-color: #3a302a !important;
 }
 
 html.dark input,
 html.dark textarea,
 html.dark select,
-html.dark button,
 html.dark .placeholder-stone-500::placeholder {
-  color: #F5BB00 !important;
+  color: #fff7ed !important;
 }
 
 html.dark input::placeholder,
 html.dark textarea::placeholder,
 html.dark select::placeholder {
-  color: #808080 !important;
+  color: #a89d95 !important;
 }
 
 /* Campos claros: texto negro y placeholder gris, también en tema oscuro */
@@ -565,11 +564,140 @@ html.dark textarea.field-ink::placeholder {
   position: relative;
   isolation: isolate;
   display: flex;
+  width: 100%;
   flex-direction: column;
   align-items: center;
   gap: 0.55rem;
   padding: 1.35rem 0 1.9rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: center;
   user-select: none;
+}
+
+.pide-play-header:hover .pide-play-header__title {
+  filter: drop-shadow(0 8px 30px rgb(255 78 0 / 48%));
+}
+
+.pide-play-header--static {
+  cursor: default;
+}
+
+.pide-play-header--static:hover .pide-play-header__title {
+  filter: drop-shadow(0 8px 26px rgb(255 78 0 / 28%));
+}
+
+.pide-play-header:focus-visible {
+  outline: 2px solid #ffb703;
+  outline-offset: 4px;
+}
+
+/* Ficha arcade líquida que abre el catálogo completo. */
+.pide-play-header--button {
+  max-width: 560px;
+  min-height: 128px;
+  padding: 1.2rem 1rem 1.35rem;
+  overflow: hidden;
+  border: 1px solid rgb(255 218 151 / 68%);
+  border-radius: 1.35rem;
+  background:
+    radial-gradient(ellipse at 76% 18%, rgb(255 104 0 / 23%), transparent 34%),
+    radial-gradient(ellipse at 22% 78%, rgb(173 0 255 / 24%), transparent 42%),
+    linear-gradient(145deg, #09080d 0%, #150b1d 54%, #0c0812 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    inset 0 0 0 1px rgb(255 89 0 / 20%),
+    inset 0 -12px 24px rgb(8 3 16 / 72%),
+    0 9px 0 #351333,
+    0 14px 28px rgb(0 0 0 / 55%),
+    0 0 30px rgb(255 78 0 / 22%);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.pide-play-header--button::before {
+  z-index: 0;
+  inset: -55%;
+  width: auto;
+  height: auto;
+  background:
+    radial-gradient(ellipse at 24% 54%, rgb(190 0 255 / 45%), transparent 26%),
+    radial-gradient(ellipse at 70% 38%, rgb(255 82 0 / 46%), transparent 24%),
+    conic-gradient(from 220deg at 54% 50%, transparent, rgb(255 183 3 / 18%), transparent 28%, rgb(171 0 255 / 20%), transparent 67%);
+  filter: blur(22px) saturate(1.35);
+  opacity: 0.75;
+  mix-blend-mode: screen;
+  animation: pide-play-liquid 8s ease-in-out infinite alternate;
+}
+
+.pide-play-header--button::after {
+  z-index: 2;
+  inset: -25% auto -25% -42%;
+  width: 28%;
+  height: 150%;
+  transform: rotate(20deg);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 8%), rgb(255 221 160 / 48%), rgb(255 255 255 / 8%), transparent);
+  filter: blur(3px);
+  opacity: 0;
+  animation: pide-play-sheen 6.5s ease-in-out 1.2s infinite;
+}
+
+.pide-play-header--button > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pide-play-header--button:hover {
+  border-color: rgb(255 230 179 / 92%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 28%),
+    inset 0 0 0 1px rgb(255 122 0 / 42%),
+    inset 0 -12px 24px rgb(8 3 16 / 62%),
+    0 9px 0 #44163c,
+    0 16px 34px rgb(0 0 0 / 58%),
+    0 0 42px rgb(255 78 0 / 42%),
+    0 0 68px rgb(173 0 255 / 22%);
+  transform: translateY(-2px);
+}
+
+.pide-play-header--button:active {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    inset 0 -8px 18px rgb(8 3 16 / 76%),
+    0 3px 0 #351333,
+    0 8px 18px rgb(0 0 0 / 48%),
+    0 0 26px rgb(255 78 0 / 34%);
+  transform: translateY(5px);
+}
+
+@keyframes pide-play-liquid {
+  0% {
+    transform: translate3d(-5%, 2%, 0) rotate(-5deg) scale(0.98);
+  }
+  50% {
+    transform: translate3d(6%, -4%, 0) rotate(7deg) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-2%, 7%, 0) rotate(13deg) scale(1.03);
+  }
+}
+
+@keyframes pide-play-sheen {
+  0%,
+  48% {
+    left: -42%;
+    opacity: 0;
+  }
+  55% {
+    opacity: 0.9;
+  }
+  72%,
+  100% {
+    left: 125%;
+    opacity: 0;
+  }
 }
 
 /* Halo cálido detrás del título. */

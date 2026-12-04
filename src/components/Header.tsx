@@ -119,17 +119,6 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1 md:gap-1.5 lg:gap-2.5">
-            {currentUser && (
-              <button
-                id="games-trigger-btn"
-                onClick={() => setCurrentView('juegos')}
-                title="PideYa Play"
-                className="hidden items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[10px] font-semibold text-amber-700 transition hover:bg-amber-100 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/70 sm:px-2 sm:py-1 sm:text-[10px] sm:gap-1 sm:inline-flex md:px-2 md:py-1 md:gap-1"
-              >
-                <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
-                PideYa Play
-              </button>
-            )}
             <button
               id="cart-trigger-btn"
               onClick={openCart}
@@ -244,12 +233,10 @@ export const Header: React.FC<HeaderProps> = ({
         <div className={`border-t border-stone-200 bg-white px-4 pb-6 pt-3 dark:border-stone-800 dark:bg-stone-900 ${isCourier ? 'lg:hidden' : 'md:hidden'}`}>
           <div className="space-y-2">
             <button onClick={() => { setCurrentView('home'); setMobileNavOpen(false); }} className="w-full py-2 text-left text-sm font-medium text-stone-800 dark:text-stone-200">Comercios del Valle</button>
-            {currentUser && (
-              <button onClick={() => { setCurrentView('juegos'); setMobileNavOpen(false); }} className="flex w-full items-center gap-2 py-2 text-left text-sm font-medium text-stone-800 dark:text-stone-200">
-                <Gamepad2 className="h-4 w-4 text-[#FF4E00]" aria-hidden="true" />
-                PideYa Play
-              </button>
-            )}
+            <button onClick={() => { setCurrentView('juegos'); setMobileNavOpen(false); }} className="flex w-full items-center gap-2 py-2 text-left text-sm font-medium text-stone-800 dark:text-stone-200">
+              <Gamepad2 className="h-4 w-4 text-[#FF4E00]" aria-hidden="true" />
+              PideYa Play
+            </button>
             {canSeeOrdersPage && (
               <button onClick={() => { setCurrentView('orders'); setMobileNavOpen(false); }} className="w-full py-2 text-left text-sm font-medium text-stone-800 dark:text-stone-200">
                 {currentUser?.role === 'SUPERADMIN' ? 'Seguimiento de pedidos' : (currentUser?.role === 'BUSINESS_ADMIN' ? 'Pedidos del negocio' : 'Mis Pedidos')}

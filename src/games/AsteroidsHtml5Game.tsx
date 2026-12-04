@@ -22,6 +22,14 @@ interface Asteroid {
 }
 interface Bullet { x: number; y: number; vx: number; vy: number; life: number; }
 interface Ship { x: number; y: number; angle: number; vx: number; vy: number; thrusting: boolean; }
+interface ExplosionFx {
+  x: number;
+  y: number;
+  startedAt: number;
+  until: number;
+  color: string;
+  scale: number;
+}
 interface Aviso { text: string; until: number; tone: 'nivel' | 'arma' | 'vida'; }
 interface Star { x: number; y: number; r: number; alpha: number; phase: number; }
 interface Sparkle { x: number; y: number; r: number; phase: number; }
@@ -40,24 +48,32 @@ interface SpaceState {
   victory: boolean;
   invulnerableUntil: number;
   flashUntil: number;
+  explosions: ExplosionFx[];
+  shipExplosion: ExplosionFx | null;
   message: Aviso | null;
 }
 
 const WIDTH = 780;
-const HEIGHT = 780;
-const SHIP_RADIUS = 13;
+/** El paño crece un 30 % en vertical sin deformar la proporción del juego. */
+const HEIGHT = 1014;
+/** Radio sincronizado con la nave reducida un 20 %. */
+const SHIP_RADIUS = 22;
+const START_LIVES = 3;
 const MAX_BULLETS = 12;
 const SPECIALS_POR_NIVEL = 2;
 const ARMA_MAXIMA = 4;
 const HORIZONTE = HEIGHT * 0.72;
+const TARGET_EXPLOSION_MS = 250;
+const SHIP_EXPLOSION_MS = 1000;
+const SHIP_INVULNERABLE_MS = 2000;
 
-/* 5 niveles: cada uno trae más cristales y van un 10 % más rápidos. */
+/* 5 niveles: cada uno añade dos asteroides y aumenta un 25 % la velocidad. */
 const LEVELS = [
   { rocas: 8, velocidad: 1 },
-  { rocas: 10, velocidad: 1.1 },
-  { rocas: 12, velocidad: 1.2 },
-  { rocas: 14, velocidad: 1.3 },
-  { rocas: 16, velocidad: 1.4 },
+  { rocas: 10, velocidad: 1.25 },
+  { rocas: 12, velocidad: 1.5625 },
+  { rocas: 14, velocidad: 1.953125 },
+  { rocas: 16, velocidad: 2.44140625 },
 ] as const;
 
 /* Niveles de arma: cadencia, después doble y triple disparo. */
@@ -83,6 +99,7 @@ const SHAPES = [
 ];
 
 const wrap = (value: number, max: number) => ((value % max) + max) % max;
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const levelConfig = (level: number) => LEVELS[Math.min(LEVELS.length, Math.max(1, level)) - 1];
 const newShip = (): Ship => ({ x: WIDTH / 2, y: HEIGHT / 2, angle: -Math.PI / 2, vx: 0, vy: 0, thrusting: false });
 
@@ -102,7 +119,9 @@ const newAsteroid = (
     vy: Math.sin(angle) * speed,
     radius,
     rotation: Math.random() * Math.PI * 2,
-    spin: (Math.random() - 0.5) * 1.7,
+    // Giro individual: ninguno queda inmóvil y cada cristal rota a un ritmo
+    // y sentido diferente, también cuando comparte la misma oleada.
+    spin: (Math.random() < 0.5 ? -1 : 1) * (0.55 + Math.random() * 1.35),
     kind,
     palette: Math.floor(Math.random() * PALETTES.length),
     shape: Math.floor(Math.random() * SHAPES.length),
@@ -135,7 +154,7 @@ const createState = (): SpaceState => ({
   asteroids: spawnWave(1),
   bullets: [],
   score: 0,
-  lives: 3,
+  lives: START_LIVES,
   level: 1,
   weapon: 1,
   lastTime: performance.now(),
@@ -144,6 +163,8 @@ const createState = (): SpaceState => ({
   victory: false,
   invulnerableUntil: performance.now() + 1200,
   flashUntil: 0,
+  explosions: [],
+  shipExplosion: null,
   message: { text: '¡Nivel 1!', until: performance.now() + 1500, tone: 'nivel' },
 });
 
@@ -253,6 +274,43 @@ const asteroidSprite = (asteroid: Asteroid): HTMLCanvasElement => {
   spriteCache.set(key, sprite);
   return sprite;
 };
+
+// Sprites 3D independientes, igual que los invasores y la nave de Space
+// Invaders. El dibujo procedural permanece como respaldo durante la carga.
+const gifCache = new Map<string, HTMLImageElement>();
+
+const getGameGif = (key: string, source: string): HTMLImageElement | null => {
+  if (typeof Image === 'undefined') return null;
+  const cached = gifCache.get(key);
+  if (cached) return cached;
+  const image = new Image();
+  image.decoding = 'async';
+  image.src = source;
+  gifCache.set(key, image);
+  return image;
+};
+
+const ASTEROID_GIF_NAMES = [
+  'asteroid-cyan-3d',
+  'asteroid-purple-3d',
+  'asteroid-orange-3d',
+  'asteroid-pink-3d',
+] as const;
+
+const getAsteroidGif = (asteroid: Asteroid) => {
+  const name = asteroid.kind === 'special'
+    ? 'asteroid-gold-3d'
+    : ASTEROID_GIF_NAMES[asteroid.palette % ASTEROID_GIF_NAMES.length];
+  return getGameGif(
+    name,
+    `/assets/games/asteroids-html5/${name}.gif`,
+  );
+};
+
+const getPlayerShipGif = () => getGameGif(
+  'player-ship-3d',
+  '/assets/games/asteroids-html5/player-ship-3d.gif',
+);
 
 const paintBackdrop = (canvas: HTMLCanvasElement) => {
   const ctx = canvas.getContext('2d');
@@ -388,7 +446,35 @@ const drawStars = (ctx: CanvasRenderingContext2D, stars: Star[], sparkles: Spark
 const drawShip = (ctx: CanvasRenderingContext2D, ship: Ship, ahora: number) => {
   ctx.save();
   ctx.translate(ship.x, ship.y);
+
+  const shipGif = getPlayerShipGif();
+  if (shipGif?.complete && shipGif.naturalWidth > 0) {
+    // El render 3D tiene el morro orientado hacia arriba dentro de su sprite;
+    // se corrige 90 grados para que el eje local de avance sea el de Asteroids.
+    ctx.rotate(ship.angle + Math.PI / 2);
+    if (ship.thrusting) {
+      const largo = 18 + Math.sin(ahora / 60) * 6;
+      const llama = ctx.createLinearGradient(-18, 0, -18 - largo, 0);
+      llama.addColorStop(0, 'rgba(220, 254, 255, .9)');
+      llama.addColorStop(0.5, 'rgba(90, 214, 255, .72)');
+      llama.addColorStop(1, 'rgba(120, 60, 255, 0)');
+      ctx.fillStyle = llama;
+      ctx.beginPath();
+      ctx.moveTo(-14, -7);
+      ctx.lineTo(-14 - largo, 0);
+      ctx.lineTo(-14, 7);
+      ctx.closePath();
+      ctx.fill();
+    }
+    const escala = 0.96 + Math.sin(ahora / 120) * 0.025;
+    const size = 86 * escala;
+    ctx.drawImage(shipGif, -size / 2, -size / 2, size, size);
+    ctx.restore();
+    return;
+  }
+
   ctx.rotate(ship.angle);
+  ctx.scale(1.2, 1.2);
 
   if (ship.thrusting) {
     const largo = 16 + Math.sin(ahora / 60) * 5;
@@ -490,7 +576,6 @@ const drawBullets = (ctx: CanvasRenderingContext2D, bullets: Bullet[]) => {
 
 const drawAsteroids = (ctx: CanvasRenderingContext2D, asteroids: Asteroid[], ahora: number) => {
   asteroids.forEach((asteroid) => {
-    const sprite = asteroidSprite(asteroid);
     ctx.save();
     ctx.translate(asteroid.x, asteroid.y);
     ctx.rotate(asteroid.rotation);
@@ -506,7 +591,16 @@ const drawAsteroids = (ctx: CanvasRenderingContext2D, asteroids: Asteroid[], aho
       ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
     }
-    ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
+
+    const gif = getAsteroidGif(asteroid);
+    if (gif?.complete && gif.naturalWidth > 0) {
+      const size = asteroid.radius * (asteroid.kind === 'special' ? 2.85 : 2.65);
+      const pulso = asteroid.kind === 'special' ? 1 + Math.sin(ahora / 220) * 0.035 : 1;
+      ctx.drawImage(gif, -size * pulso / 2, -size * pulso / 2, size * pulso, size * pulso);
+    } else {
+      const sprite = asteroidSprite(asteroid);
+      ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
+    }
     ctx.restore();
   });
 };
@@ -581,7 +675,10 @@ const drawHud = (ctx: CanvasRenderingContext2D, state: SpaceState | null, bestSc
     ctx.shadowBlur = 0;
   }
 
-  for (let i = 0; i < 3; i += 1) {
+  // Se conservan tres huecos visibles como mínimo y se añaden los iconos
+  // ganados al superar niveles para que la recompensa también se vea.
+  const totalVidas = Math.max(START_LIVES, state?.lives ?? START_LIVES);
+  for (let i = 0; i < totalVidas; i += 1) {
     drawLifeShip(ctx, WIDTH - 26 - i * 26, 53, i < (state?.lives ?? 3));
   }
 };
@@ -620,6 +717,50 @@ const drawHitFlash = (ctx: CanvasRenderingContext2D, ahora: number, until: numbe
   gradient.addColorStop(1, `rgba(255, 40, 90, ${0.55 * fuerza})`);
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
+};
+
+/** Explosión breve para cristales y explosión ampliada para la nave. */
+const drawExplosion = (ctx: CanvasRenderingContext2D, fx: ExplosionFx, ahora: number) => {
+  if (ahora >= fx.until) return;
+  const duracion = Math.max(1, fx.until - fx.startedAt);
+  const progreso = clamp((ahora - fx.startedAt) / duracion, 0, 1);
+  const restante = 1 - progreso;
+  const radio = fx.scale * (18 + progreso * 52);
+
+  ctx.save();
+  ctx.translate(fx.x, fx.y);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.25 + restante * 0.75;
+
+  const halo = ctx.createRadialGradient(0, 0, 1, 0, 0, radio * 1.65);
+  halo.addColorStop(0, 'rgba(255, 255, 240, .98)');
+  halo.addColorStop(0.2, 'rgba(255, 218, 128, .95)');
+  halo.addColorStop(0.52, `${fx.color}c4`);
+  halo.addColorStop(1, `${fx.color}00`);
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(0, 0, radio * 1.65, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.globalAlpha = restante * (0.5 + Math.sin(progreso * Math.PI) * 0.5);
+  ctx.strokeStyle = '#fff9dd';
+  ctx.lineWidth = Math.max(1.5, fx.scale * 3 * restante);
+  ctx.beginPath();
+  ctx.arc(0, 0, radio * (0.45 + progreso * 0.7), 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = fx.color;
+  ctx.lineWidth = Math.max(1, fx.scale * 2 * restante);
+  for (let indice = 0; indice < 10; indice += 1) {
+    const angulo = indice / 10 * Math.PI * 2 + progreso * 1.4;
+    const inicio = radio * (0.35 + progreso * 0.25);
+    const fin = radio * (0.8 + progreso * 0.6);
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(angulo) * inicio, Math.sin(angulo) * inicio);
+    ctx.lineTo(Math.cos(angulo) * fin, Math.sin(angulo) * fin);
+    ctx.stroke();
+  }
+  ctx.restore();
 };
 
 export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps) {
@@ -688,8 +829,8 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
       arma.angulos.forEach((desvio) => {
         const angle = ship.angle + desvio;
         state.bullets.push({
-          x: ship.x + Math.cos(angle) * 20,
-          y: ship.y + Math.sin(angle) * 20,
+          x: ship.x + Math.cos(angle) * 24,
+          y: ship.y + Math.sin(angle) * 24,
           vx: ship.vx + Math.cos(angle) * 345,
           vy: ship.vy + Math.sin(angle) * 345,
           life: 1.15,
@@ -749,6 +890,14 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
           if (bulletIndex < 0) continue;
           state.bullets.splice(bulletIndex, 1);
           state.asteroids.splice(ai, 1);
+          state.explosions.push({
+            x: asteroid.x,
+            y: asteroid.y,
+            startedAt: now,
+            until: now + TARGET_EXPLOSION_MS,
+            color: asteroid.kind === 'special' ? '#ffc233' : PALETTES[asteroid.palette % PALETTES.length].rim,
+            scale: asteroid.kind === 'special' ? 1.25 : 0.9 + asteroid.radius / 42,
+          });
 
           if (asteroid.kind === 'special') {
             if (state.weapon < ARMA_MAXIMA) {
@@ -778,13 +927,23 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
             (asteroid) => Math.hypot(asteroid.x - ship.x, asteroid.y - ship.y) < asteroid.radius + SHIP_RADIUS,
           );
           if (golpe) {
+            state.shipExplosion = {
+              x: ship.x,
+              y: ship.y,
+              startedAt: now,
+              until: now + SHIP_EXPLOSION_MS,
+              color: '#ff476e',
+              scale: 1.8,
+            };
             state.lives -= 1;
             state.flashUntil = now + 420;
             if (state.lives <= 0) {
               finishGame(false);
             } else {
               state.ship = { ...newShip(), angle: ship.angle };
-              state.invulnerableUntil = now + 1800;
+              // La inmunidad cubre el segundo de explosión y los dos segundos
+              // de parpadeo al reaparecer.
+              state.invulnerableUntil = now + SHIP_EXPLOSION_MS + SHIP_INVULNERABLE_MS;
               state.message = { text: '¡Vida perdida!', until: now + 1600, tone: 'vida' };
             }
           }
@@ -793,12 +952,13 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
         // Nivel superado.
         if (state.asteroids.length === 0 && !state.ended) {
           if (state.level < LEVELS.length) {
+            state.lives += 1;
             state.level += 1;
             state.asteroids = spawnWave(state.level);
             state.bullets = [];
             state.ship = newShip();
             state.invulnerableUntil = now + 1500;
-            state.message = { text: `¡Nivel ${state.level}!`, until: now + 1800, tone: 'nivel' };
+            state.message = { text: `¡Nivel ${state.level}! · +1 vida`, until: now + 1800, tone: 'nivel' };
           } else {
             finishGame(true);
           }
@@ -810,11 +970,24 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
       if (state) drawAsteroids(ctx, state.asteroids, now);
       if (state) drawBullets(ctx, state.bullets);
 
-      const playing = screenRef.current === 'playing';
-      const invulnerable = Boolean(state) && playing && now < state!.invulnerableUntil;
-      ctx.globalAlpha = invulnerable ? 0.45 + 0.4 * Math.abs(Math.sin(now / 90)) : 1;
-      drawShip(ctx, state?.ship ?? newShip(), now);
-      ctx.globalAlpha = 1;
+      if (state) {
+        state.explosions = state.explosions.filter((explosion) => now < explosion.until);
+        state.explosions.forEach((explosion) => drawExplosion(ctx, explosion, now));
+
+        const shipExplosionActive = state.shipExplosion && now < state.shipExplosion.until;
+        if (shipExplosionActive && state.shipExplosion) {
+          drawExplosion(ctx, state.shipExplosion, now);
+        } else {
+          const playing = screenRef.current === 'playing';
+          const invulnerable = playing && now < state.invulnerableUntil;
+          ctx.globalAlpha = invulnerable ? 0.35 + 0.55 * Math.abs(Math.sin(now / 75)) : 1;
+          drawShip(ctx, state.ship, now);
+          ctx.globalAlpha = 1;
+          if (state.shipExplosion) state.shipExplosion = null;
+        }
+      } else {
+        drawShip(ctx, newShip(), now);
+      }
 
       drawHud(ctx, state, bestScore);
       if (state) {
@@ -878,58 +1051,6 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
     <section className="pideya-asteroids" aria-label="Juego Asteroids">
       <div className="pideya-asteroids__stage">
         <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="pideya-asteroids__canvas" />
-        {screen === 'playing' && (
-          <div className="pideya-asteroids__controls">
-            <div className="pideya-asteroids__pad">
-              <button
-                type="button"
-                className="pideya-asteroids__btn"
-                aria-label="Girar a la izquierda"
-                onPointerDown={pressControl('left')}
-                onPointerUp={releaseControl('left')}
-                onPointerCancel={releaseControl('left')}
-                onPointerLeave={releaseControl('left')}
-              >
-                <ChevronLeft />
-              </button>
-              <button
-                type="button"
-                className="pideya-asteroids__btn"
-                aria-label="Girar a la derecha"
-                onPointerDown={pressControl('right')}
-                onPointerUp={releaseControl('right')}
-                onPointerCancel={releaseControl('right')}
-                onPointerLeave={releaseControl('right')}
-              >
-                <ChevronRight />
-              </button>
-            </div>
-            <div className="pideya-asteroids__pad">
-              <button
-                type="button"
-                className="pideya-asteroids__btn"
-                aria-label="Avanzar"
-                onPointerDown={pressControl('thrust')}
-                onPointerUp={releaseControl('thrust')}
-                onPointerCancel={releaseControl('thrust')}
-                onPointerLeave={releaseControl('thrust')}
-              >
-                <ArrowUp />
-              </button>
-              <button
-                type="button"
-                className="pideya-asteroids__btn pideya-asteroids__btn--fire"
-                aria-label="Disparar"
-                onPointerDown={pressControl('fire')}
-                onPointerUp={releaseControl('fire')}
-                onPointerCancel={releaseControl('fire')}
-                onPointerLeave={releaseControl('fire')}
-              >
-                <Zap />
-              </button>
-            </div>
-          </div>
-        )}
         {screen === 'start' && (
           <div className="pideya-asteroids__panel">
             <span>PideYa Play</span>
@@ -951,6 +1072,58 @@ export default function AsteroidsHtml5Game({ onClose }: AsteroidsHtml5GameProps)
         )}
         {screen === 'paused' && <div className="pideya-asteroids__pause">Pausa · pulsa P para continuar</div>}
       </div>
+      {screen === 'playing' && (
+        <div className="pideya-asteroids__controls" aria-label="Controles de Asteroids">
+          <div className="pideya-asteroids__pad">
+            <button
+              type="button"
+              className="pideya-asteroids__btn"
+              aria-label="Girar a la izquierda"
+              onPointerDown={pressControl('left')}
+              onPointerUp={releaseControl('left')}
+              onPointerCancel={releaseControl('left')}
+              onPointerLeave={releaseControl('left')}
+            >
+              <ChevronLeft />
+            </button>
+            <button
+              type="button"
+              className="pideya-asteroids__btn"
+              aria-label="Girar a la derecha"
+              onPointerDown={pressControl('right')}
+              onPointerUp={releaseControl('right')}
+              onPointerCancel={releaseControl('right')}
+              onPointerLeave={releaseControl('right')}
+            >
+              <ChevronRight />
+            </button>
+          </div>
+          <div className="pideya-asteroids__pad">
+            <button
+              type="button"
+              className="pideya-asteroids__btn"
+              aria-label="Avanzar"
+              onPointerDown={pressControl('thrust')}
+              onPointerUp={releaseControl('thrust')}
+              onPointerCancel={releaseControl('thrust')}
+              onPointerLeave={releaseControl('thrust')}
+            >
+              <ArrowUp />
+            </button>
+            <button
+              type="button"
+              className="pideya-asteroids__btn pideya-asteroids__btn--fire"
+              aria-label="Disparar"
+              onPointerDown={pressControl('fire')}
+              onPointerUp={releaseControl('fire')}
+              onPointerCancel={releaseControl('fire')}
+              onPointerLeave={releaseControl('fire')}
+            >
+              <Zap />
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
