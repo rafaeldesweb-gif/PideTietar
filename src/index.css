@@ -598,6 +598,7 @@ html.dark textarea.field-ink::placeholder {
 /* Ficha arcade líquida que abre el catálogo completo. */
 .pide-play-header--button {
   max-width: 560px;
+  margin-inline: auto;
   min-height: 128px;
   padding: 1.2rem 1rem 1.35rem;
   overflow: hidden;
